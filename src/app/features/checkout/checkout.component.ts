@@ -35,8 +35,8 @@ export interface OrderDetailResponse {
     <div class="max-w-4xl mx-auto px-4 py-10 space-y-8 animate-fade-in">
       <!-- Checkout Header -->
       <div class="text-center space-y-3">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-neon-violet/10 text-neon-violet border border-neon-violet/30 shadow-[0_0_15px_rgba(139,92,246,0.2)]">
-          <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 shadow-glow-cyan">
+          <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span>
           <span>CỔNG THANH TOÁN BẢO MẬT SSL 256-BIT</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
@@ -49,11 +49,11 @@ export interface OrderDetailResponse {
 
       @if (loading()) {
         <div class="py-24 flex flex-col items-center justify-center space-y-4">
-          <div class="w-12 h-12 rounded-full border-4 border-neon-cyan/20 border-t-neon-cyan animate-spin"></div>
+          <div class="w-10 h-10 rounded-full border-4 border-brand-cyan/20 border-t-brand-cyan animate-spin"></div>
           <span class="text-xs text-slate-400 font-mono tracking-widest uppercase">Đang nạp thông tin đơn giữ chỗ...</span>
         </div>
       } @else if (!order()) {
-        <div class="p-10 glass-panel border border-white/10 rounded-3xl text-center space-y-4 max-w-md mx-auto shadow-2xl">
+        <div class="p-10 glass-panel rounded-3xl text-center space-y-4 max-w-md mx-auto shadow-2xl">
           <span class="text-5xl block">⚠️</span>
           <h2 class="text-lg font-black text-white">Không Tìm Thấy Đơn Hàng</h2>
           <p class="text-xs text-slate-400 leading-relaxed">
@@ -68,10 +68,10 @@ export interface OrderDetailResponse {
           <!-- Left: Order Details & Seat Summary (2 cols) -->
           <div class="md:col-span-2 space-y-6">
             <!-- Event & Seats Summary Card -->
-            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-5 shadow-2xl backdrop-blur-2xl">
+            <div class="glass-card rounded-3xl p-6 space-y-5 shadow-2xl">
               <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
                 <div>
-                  <span class="text-[10px] font-mono text-neon-cyan block uppercase tracking-wider font-bold">Mã Đơn Giữ Chỗ:</span>
+                  <span class="text-[10px] font-mono text-brand-cyan block uppercase tracking-wider font-bold">Mã Đơn Giữ Chỗ:</span>
                   <span class="text-lg font-black text-white font-mono tracking-wide">{{ order()?.orderCode }}</span>
                 </div>
                 <div class="text-right">
@@ -84,17 +84,17 @@ export interface OrderDetailResponse {
               <!-- Selected Seats / Tiers -->
               <div>
                 <h3 class="text-xs font-black text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                  <span class="w-2 h-2 rounded-full bg-brand-emerald shadow-glow-emerald"></span>
                   Vị trí vé đã khóa độc quyền:
                 </h3>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   @for (t of order()?.tickets; track t.id) {
-                    <div class="p-3 bg-obsidian-surface/90 border border-white/10 rounded-2xl flex items-center justify-between hover:border-neon-violet/40 transition">
+                    <div class="p-3 bg-canvas-card border border-white/10 rounded-2xl flex items-center justify-between hover:border-brand-cyan/40 transition">
                       <div>
-                        <span class="text-xs font-black text-neon-cyan font-mono">{{ t.seatLabel }}</span>
+                        <span class="text-xs font-black text-brand-cyan font-mono">{{ t.seatLabel }}</span>
                         <p class="text-[10px] text-slate-400 mt-0.5">{{ t.tierName || 'Vé Sự Kiện' }}</p>
                       </div>
-                      <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase">
+                      <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-brand-emerald/15 text-brand-emerald border border-brand-emerald/40 uppercase">
                         ĐÃ KHÓA
                       </span>
                     </div>
@@ -110,11 +110,11 @@ export interface OrderDetailResponse {
                 </div>
                 <div class="flex justify-between text-slate-400">
                   <span>Phí dịch vụ nền tảng:</span>
-                  <span class="text-neon-cyan font-bold">Miễn phí (0 ₫)</span>
+                  <span class="text-brand-cyan font-bold">Miễn phí (0 ₫)</span>
                 </div>
                 <div class="flex justify-between items-baseline text-sm pt-3 border-t border-white/10 font-bold">
                   <span class="text-white uppercase tracking-wider text-xs">Tổng tiền thanh toán:</span>
-                  <span class="text-2xl font-black text-neon-emerald tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+                  <span class="text-2xl font-black text-brand-emerald tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
                     {{ order()?.totalAmount | number }} ₫
                   </span>
                 </div>
@@ -122,20 +122,20 @@ export interface OrderDetailResponse {
             </div>
 
             <!-- Payment Methods Selector -->
-            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+            <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
               <h3 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-                <span class="text-neon-cyan">💳</span>
+                <span class="text-brand-cyan">💳</span>
                 Chọn Phương Thức Thanh Toán:
               </h3>
               <div class="space-y-3">
                 <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
-                  [ngClass]="selectedGateway === 'VNPAY_QR' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  [ngClass]="selectedGateway === 'VNPAY_QR' ? 'border-brand-cyan bg-brand-cyan/10 shadow-glow-cyan' : 'border-white/10 bg-canvas-card/60 hover:border-white/20'">
                   <div class="flex items-center gap-3.5">
-                    <input type="radio" name="gateway" value="VNPAY_QR" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
+                    <input type="radio" name="gateway" value="VNPAY_QR" [(ngModel)]="selectedGateway" class="accent-brand-cyan scale-110" />
                     <div>
                       <p class="text-xs font-black text-white flex items-center gap-2">
                         <span>VNPAY-QR / VietQR 247</span>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40">KHUYÊN DÙNG</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/40">KHUYÊN DÙNG</span>
                       </p>
                       <p class="text-[11px] text-slate-400 mt-0.5">Quét mã bằng hơn 40 App Ngân hàng (Vietcombank, MB, Techcombank, BIDV...)</p>
                     </div>
@@ -145,7 +145,7 @@ export interface OrderDetailResponse {
 
                 <!-- Simulated VietQR Display if VNPAY_QR selected -->
                 @if (selectedGateway === 'VNPAY_QR') {
-                  <div class="p-4 bg-obsidian-surface border border-neon-cyan/30 rounded-2xl flex flex-col sm:flex-row items-center gap-4 animate-fade-in">
+                  <div class="p-4 bg-canvas-surface border border-brand-cyan/30 rounded-2xl flex flex-col sm:flex-row items-center gap-4 animate-fade-in">
                     <div class="w-32 h-32 bg-white p-2 rounded-xl flex items-center justify-center shrink-0 shadow-lg">
                       <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TICKETSHOW-' + order()?.orderCode" alt="VietQR" class="w-full h-full object-contain" />
                     </div>
@@ -156,13 +156,13 @@ export interface OrderDetailResponse {
                       </div>
                       <div class="flex justify-between border-b border-white/10 pb-1">
                         <span class="text-slate-400">Số tài khoản:</span>
-                        <span class="font-mono font-black text-neon-cyan">888899998888</span>
+                        <span class="font-mono font-black text-brand-cyan">888899998888</span>
                       </div>
                       <div class="flex justify-between border-b border-white/10 pb-1">
                         <span class="text-slate-400">Nội dung CK:</span>
-                        <span class="font-mono font-black text-neon-violet">{{ order()?.orderCode }}</span>
+                        <span class="font-mono font-black text-brand-cyan">{{ order()?.orderCode }}</span>
                       </div>
-                      <p class="text-[10px] text-emerald-400 font-semibold pt-1">
+                      <p class="text-[10px] text-brand-emerald font-semibold pt-1">
                         ✓ Quét mã trên hoặc bấm nút thanh toán để hệ thống tự động kiểm tra đối soát.
                       </p>
                     </div>
@@ -170,9 +170,9 @@ export interface OrderDetailResponse {
                 }
 
                 <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
-                  [ngClass]="selectedGateway === 'MOMO' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  [ngClass]="selectedGateway === 'MOMO' ? 'border-brand-cyan bg-brand-cyan/10 shadow-glow-cyan' : 'border-white/10 bg-canvas-card/60 hover:border-white/20'">
                   <div class="flex items-center gap-3.5">
-                    <input type="radio" name="gateway" value="MOMO" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
+                    <input type="radio" name="gateway" value="MOMO" [(ngModel)]="selectedGateway" class="accent-brand-cyan scale-110" />
                     <div>
                       <p class="text-xs font-black text-white">Ví Điện Tử MoMo</p>
                       <p class="text-[11px] text-slate-400 mt-0.5">Xác nhận thanh toán 1 chạm qua ứng dụng MoMo</p>
@@ -182,9 +182,9 @@ export interface OrderDetailResponse {
                 </label>
 
                 <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
-                  [ngClass]="selectedGateway === 'CREDIT_CARD' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  [ngClass]="selectedGateway === 'CREDIT_CARD' ? 'border-brand-cyan bg-brand-cyan/10 shadow-glow-cyan' : 'border-white/10 bg-canvas-card/60 hover:border-white/20'">
                   <div class="flex items-center gap-3.5">
-                    <input type="radio" name="gateway" value="CREDIT_CARD" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
+                    <input type="radio" name="gateway" value="CREDIT_CARD" [(ngModel)]="selectedGateway" class="accent-brand-cyan scale-110" />
                     <div>
                       <p class="text-xs font-black text-white">Thẻ Quốc Tế (Visa / Mastercard / JCB)</p>
                       <p class="text-[11px] text-slate-400 mt-0.5">Xác thực mã 3D Secure bảo mật tuyệt đối</p>
@@ -199,14 +199,14 @@ export interface OrderDetailResponse {
           <!-- Right: Countdown Timer & Action Panel (1 col) -->
           <div class="space-y-6">
             <!-- Countdown Timer Card -->
-            <div class="glass-card border rounded-3xl p-6 text-center space-y-3 shadow-2xl transition duration-300"
-              [ngClass]="secondsLeft() < 60 ? 'border-neon-rose shadow-[0_0_25px_rgba(244,63,94,0.35)]' : 'border-neon-violet/40 shadow-[0_0_20px_rgba(139,92,246,0.2)]'">
+            <div class="glass-card border rounded-3xl p-6 text-center space-y-3 shadow-2xl transition duration-150"
+              [ngClass]="secondsLeft() < 60 ? 'border-brand-coral shadow-glow-coral' : 'border-brand-cyan/40 shadow-glow-cyan'">
               <span class="text-[11px] font-black uppercase tracking-widest block"
-                [ngClass]="secondsLeft() < 60 ? 'text-neon-rose animate-pulse' : 'text-neon-cyan'">
+                [ngClass]="secondsLeft() < 60 ? 'text-brand-coral' : 'text-brand-cyan'">
                 Thời Gian Giữ Chỗ Còn Lại
               </span>
               <div class="text-5xl font-black font-mono tracking-wider drop-shadow-md"
-                [ngClass]="secondsLeft() < 60 ? 'text-neon-rose animate-ping' : 'text-white'">
+                [ngClass]="secondsLeft() < 60 ? 'text-brand-coral' : 'text-white'">
                 {{ formattedTimer() }}
               </div>
               <p class="text-[10px] text-slate-400 leading-relaxed">
@@ -235,9 +235,9 @@ export interface OrderDetailResponse {
             </button>
 
             <!-- Security Trust Badges -->
-            <div class="p-4 rounded-2xl bg-obsidian-surface/60 border border-white/10 space-y-2.5 text-xs text-slate-400">
+            <div class="p-4 rounded-2xl bg-canvas-card border border-white/10 space-y-2.5 text-xs text-slate-400">
               <div class="flex items-center gap-2 text-slate-200">
-                <span class="text-neon-cyan">🛡️</span>
+                <span class="text-brand-cyan">🛡️</span>
                 <span class="font-black text-xs uppercase tracking-wider">Mã Hóa QR HMAC-SHA256</span>
               </div>
               <p class="text-[11px] text-slate-400 leading-relaxed">

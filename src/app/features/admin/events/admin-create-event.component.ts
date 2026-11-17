@@ -46,7 +46,7 @@ interface PreviewSeat {
       <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
-            <a routerLink="/admin/events" class="hover:text-neon-cyan transition font-semibold">Quản lý Show diễn</a>
+            <a routerLink="/admin/events" class="hover:text-brand-cyan transition font-semibold">Quản lý Show diễn</a>
             <span>/</span>
             <span class="text-slate-200">Tạo Show diễn mới</span>
           </div>
@@ -66,14 +66,14 @@ interface PreviewSeat {
         <div class="lg:col-span-7 space-y-6">
 
           <!-- Step 1: Venue Selection -->
-          <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+          <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
-                <span class="w-6 h-6 rounded-lg bg-neon-violet/20 border border-neon-violet/40 text-neon-violet text-xs flex items-center justify-center font-black">1</span>
+                <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">1</span>
                 <span>Chọn Địa Điểm Tổ Chức (Venue) *</span>
               </h2>
               @if (venues().length === 0 && !loadingVenues()) {
-                <span class="text-[11px] text-neon-amber font-bold">Chưa có địa điểm nào trên sàn</span>
+                <span class="text-[11px] text-brand-amber font-bold">Chưa có địa điểm nào trên sàn</span>
               }
             </div>
 
@@ -81,7 +81,7 @@ interface PreviewSeat {
               <div>
                 <label class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Cơ sở / Hội trường mặt bằng *</label>
                 <select formControlName="venueId" (change)="onVenueSelectChange()"
-                  class="input-glow w-full px-3.5 py-2.5 rounded-xl text-white text-xs bg-obsidian-surface font-medium">
+                  class="input-glow w-full px-3.5 py-2.5 rounded-xl text-white text-xs bg-canvas-card font-medium">
                   <option value="">-- Bấm để chọn địa điểm tổ chức có sẵn --</option>
                   @for (v of venues(); track v.id) {
                     <option [value]="v.id">
@@ -90,26 +90,26 @@ interface PreviewSeat {
                   }
                 </select>
                 @if (eventForm.get('venueId')?.invalid && eventForm.get('venueId')?.touched) {
-                  <p class="text-neon-rose text-[10px] mt-1 font-semibold">Vui lòng chọn một địa điểm tổ chức show.</p>
+                  <p class="text-brand-coral text-[10px] mt-1 font-semibold">Vui lòng chọn một địa điểm tổ chức show.</p>
                 }
               </div>
 
               <!-- Selected Venue Meta Info -->
               @if (selectedVenue()) {
-                <div class="p-4 bg-obsidian-surface/80 border border-neon-violet/30 rounded-2xl space-y-2 text-xs">
+                <div class="p-4 bg-canvas-surface border border-brand-cyan/30 rounded-2xl space-y-2 text-xs">
                   <div class="flex items-center justify-between">
-                    <span class="font-black text-neon-cyan text-sm">{{ selectedVenue()?.name }}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span class="font-black text-brand-cyan text-sm">{{ selectedVenue()?.name }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/30">
                       ĐÃ LIÊN KẾT MASTER
                     </span>
                   </div>
                   <p class="text-slate-300">📍 {{ selectedVenue()?.address }}, {{ selectedVenue()?.city }}</p>
                   <div class="flex flex-wrap gap-2 pt-1 text-[11px]">
-                    <span class="px-2.5 py-1 rounded-xl bg-obsidian-card border border-white/10 text-neon-violet font-bold">
+                    <span class="px-2.5 py-1 rounded-xl bg-canvas-card border border-white/10 text-brand-cyan font-bold">
                       Ghế ngồi thiết kế: <strong>{{ selectedVenue()?.seatedCapacity || selectedVenue()?.totalCapacity }}</strong> chỗ
                     </span>
                     @if ((selectedVenue()?.standingCapacity || 0) > 0) {
-                      <span class="px-2.5 py-1 rounded-xl bg-obsidian-card border border-white/10 text-neon-cyan font-bold">
+                      <span class="px-2.5 py-1 rounded-xl bg-canvas-card border border-white/10 text-brand-blue font-bold">
                         Hạn mức vé đứng (PCCC): <strong>{{ selectedVenue()?.standingCapacity }}</strong> người
                       </span>
                     }
@@ -120,66 +120,66 @@ interface PreviewSeat {
           </div>
 
           <!-- Step 2: Ticketing Mode Selector -->
-          <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+          <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
             <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
-              <span class="w-6 h-6 rounded-lg bg-neon-cyan/20 border border-neon-cyan/40 text-neon-cyan text-xs flex items-center justify-center font-black">2</span>
+              <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">2</span>
               <span>Chọn Mô Hình Bán Vé của Show *</span>
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
                 [ngClass]="{
-                  'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]': eventForm.get('ticketingMode')?.value === 1,
-                  'border-white/10 bg-obsidian-surface/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 1 && isModeSupported(1),
-                  'opacity-40 pointer-events-none bg-obsidian-surface/30': !isModeSupported(1)
+                  'border-brand-cyan bg-brand-cyan/10 shadow-glow-cyan': eventForm.get('ticketingMode')?.value === 1,
+                  'border-white/10 bg-canvas-card/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 1 && isModeSupported(1),
+                  'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(1)
                 }">
                 <div class="flex items-start justify-between">
                   <span class="text-2xl">🎭</span>
-                  <input type="radio" formControlName="ticketingMode" [value]="1" [disabled]="!isModeSupported(1)" class="accent-neon-violet" />
+                  <input type="radio" formControlName="ticketingMode" [value]="1" [disabled]="!isModeSupported(1)" class="accent-brand-cyan" />
                 </div>
                 <div>
                   <p class="font-black text-white text-xs">Thuần Ghế Ngồi (Seated)</p>
                   <p class="text-[10px] text-slate-400 mt-1">Dành cho Nhà hát, Kịch. 100% khách chọn ghế trên sơ đồ 2D.</p>
                   @if (!isModeSupported(1)) {
-                    <span class="inline-block mt-1 text-[9px] font-bold text-neon-amber">🔒 Địa điểm không có ghế</span>
+                    <span class="inline-block mt-1 text-[9px] font-bold text-brand-amber">🔒 Địa điểm không có ghế</span>
                   }
                 </div>
               </label>
 
               <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
                 [ngClass]="{
-                  'border-neon-cyan bg-neon-cyan/10 shadow-[0_0_15px_rgba(6,182,212,0.2)]': eventForm.get('ticketingMode')?.value === 2,
-                  'border-white/10 bg-obsidian-surface/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 2 && isModeSupported(2),
-                  'opacity-40 pointer-events-none bg-obsidian-surface/30': !isModeSupported(2)
+                  'border-brand-blue bg-brand-blue/10 shadow-glow-blue': eventForm.get('ticketingMode')?.value === 2,
+                  'border-white/10 bg-canvas-card/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 2 && isModeSupported(2),
+                  'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(2)
                 }">
                 <div class="flex items-start justify-between">
                   <span class="text-2xl">🎸</span>
-                  <input type="radio" formControlName="ticketingMode" [value]="2" [disabled]="!isModeSupported(2)" class="accent-neon-cyan" />
+                  <input type="radio" formControlName="ticketingMode" [value]="2" [disabled]="!isModeSupported(2)" class="accent-brand-blue" />
                 </div>
                 <div>
                   <p class="font-black text-white text-xs">Thuần Vé Đứng (Standing/GA)</p>
                   <p class="text-[10px] text-slate-400 mt-1">Dành cho Lễ hội EDM, Rock show. Mua vé (+/-), không vẽ ghế.</p>
                   @if (!isModeSupported(2)) {
-                    <span class="inline-block mt-1 text-[9px] font-bold text-neon-amber">🔒 Địa điểm không có sân đứng</span>
+                    <span class="inline-block mt-1 text-[9px] font-bold text-brand-amber">🔒 Địa điểm không có sân đứng</span>
                   }
                 </div>
               </label>
 
               <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
                 [ngClass]="{
-                  'border-neon-emerald bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.2)]': eventForm.get('ticketingMode')?.value === 3,
-                  'border-white/10 bg-obsidian-surface/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 3 && isModeSupported(3),
-                  'opacity-40 pointer-events-none bg-obsidian-surface/30': !isModeSupported(3)
+                  'border-brand-emerald bg-brand-emerald/10 shadow-glow-emerald': eventForm.get('ticketingMode')?.value === 3,
+                  'border-white/10 bg-canvas-card/60 hover:border-white/20': eventForm.get('ticketingMode')?.value !== 3 && isModeSupported(3),
+                  'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(3)
                 }">
                 <div class="flex items-start justify-between">
                   <span class="text-2xl">🏟️</span>
-                  <input type="radio" formControlName="ticketingMode" [value]="3" [disabled]="!isModeSupported(3)" class="accent-neon-emerald" />
+                  <input type="radio" formControlName="ticketingMode" [value]="3" [disabled]="!isModeSupported(3)" class="accent-brand-emerald" />
                 </div>
                 <div>
                   <p class="font-black text-white text-xs">Hỗn Hợp SVĐ (Hybrid)</p>
                   <p class="text-[10px] text-slate-400 mt-1">Concert SVĐ: Sân cỏ vé đứng (Fanzone) + Khán đài vé ngồi.</p>
                   @if (!isModeSupported(3)) {
-                    <span class="inline-block mt-1 text-[9px] font-bold text-neon-amber">🔒 Không phải SVĐ hỗn hợp</span>
+                    <span class="inline-block mt-1 text-[9px] font-bold text-brand-amber">🔒 Không phải SVĐ hỗn hợp</span>
                   }
                 </div>
               </label>
@@ -187,9 +187,9 @@ interface PreviewSeat {
           </div>
 
           <!-- Step 3: Show Details -->
-          <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+          <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
             <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
-              <span class="w-6 h-6 rounded-lg bg-neon-violet/20 border border-neon-violet/40 text-neon-violet text-xs flex items-center justify-center font-black">3</span>
+              <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">3</span>
               <span>Thông Tin Chi Tiết Show Diễn</span>
             </h2>
 
@@ -241,20 +241,20 @@ interface PreviewSeat {
           </div>
 
           <!-- Step 4: Zone Pricing -->
-          <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+          <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
-                <span class="w-6 h-6 rounded-lg bg-neon-cyan/20 border border-neon-cyan/40 text-neon-cyan text-xs flex items-center justify-center font-black">4</span>
+                <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">4</span>
                 <span>Định Giá Vé Từng Phân Khu (Zone Pricing)</span>
               </h2>
-              <span class="text-xs text-neon-cyan font-bold px-3 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30">
+              <span class="text-xs text-brand-cyan font-bold px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/30">
                 {{ zones().length }} phân khu
               </span>
             </div>
 
             <div class="space-y-3">
               @for (zone of zones(); track zone.name; let idx = $index) {
-                <div class="p-4 bg-obsidian-surface/80 border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-md"
+                <div class="p-4 bg-canvas-card border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   [style.borderColor]="zone.colorHex + '55'">
                   <div class="flex items-center gap-3">
                     <span class="w-4 h-4 rounded-full shrink-0 shadow-sm" [style.backgroundColor]="zone.colorHex"></span>
@@ -278,16 +278,16 @@ interface PreviewSeat {
           </div>
 
           <!-- Step 5: Initial Status & Submit -->
-          <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+          <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
             <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
-              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs flex items-center justify-center font-black">5</span>
+              <span class="w-6 h-6 rounded-lg bg-brand-emerald/20 border border-brand-emerald/40 text-brand-emerald text-xs flex items-center justify-center font-black">5</span>
               <span>Trạng Thái Xuất Bản</span>
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <label class="p-4 rounded-2xl cursor-pointer flex items-center gap-3 border transition"
-                [ngClass]="eventForm.get('initialStatus')?.value === 2 ? 'border-emerald-500 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.2)]' : 'border-white/10 bg-obsidian-surface/60'">
-                <input type="radio" formControlName="initialStatus" [value]="2" class="accent-emerald-500 scale-110" />
+                [ngClass]="eventForm.get('initialStatus')?.value === 2 ? 'border-brand-emerald bg-brand-emerald/10 shadow-glow-emerald' : 'border-white/10 bg-canvas-card/60'">
+                <input type="radio" formControlName="initialStatus" [value]="2" class="accent-brand-emerald scale-110" />
                 <div>
                   <p class="font-bold text-white">Xuất bản mở bán ngay</p>
                   <p class="text-[10px] text-slate-400 mt-0.5">Show lên trang chủ để khách đặt vé trực tuyến</p>
@@ -295,8 +295,8 @@ interface PreviewSeat {
               </label>
 
               <label class="p-4 rounded-2xl cursor-pointer flex items-center gap-3 border transition"
-                [ngClass]="eventForm.get('initialStatus')?.value === 5 ? 'border-amber-500 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'border-white/10 bg-obsidian-surface/60'">
-                <input type="radio" formControlName="initialStatus" [value]="5" class="accent-amber-500 scale-110" />
+                [ngClass]="eventForm.get('initialStatus')?.value === 5 ? 'border-brand-amber bg-brand-amber/10' : 'border-white/10 bg-canvas-card/60'">
+                <input type="radio" formControlName="initialStatus" [value]="5" class="accent-brand-amber scale-110" />
                 <div>
                   <p class="font-bold text-white">Gửi chờ phê duyệt</p>
                   <p class="text-[10px] text-slate-400 mt-0.5">Lưu bản thảo chờ kiểm tra nội dung</p>
@@ -307,15 +307,15 @@ interface PreviewSeat {
             <!-- Standing Quota Meter if in Standing Mode -->
             @if (eventForm.get('ticketingMode')?.value === 2 && (selectedVenue()?.standingCapacity || 0) > 0) {
               <div class="p-4 rounded-2xl border transition mt-3"
-                [ngClass]="isStandingOverCeiling() ? 'bg-rose-950/40 border-neon-rose shadow-[0_0_15px_rgba(244,63,94,0.3)]' : 'bg-obsidian-surface border-white/10'">
+                [ngClass]="isStandingOverCeiling() ? 'bg-rose-950/40 border-brand-coral shadow-glow-coral' : 'bg-canvas-card border-white/10'">
                 <div class="flex items-center justify-between text-xs mb-1">
                   <span class="text-slate-300 font-bold uppercase tracking-wider text-[10px]">Kiểm soát Hạn mức Vé Đứng (PCCC):</span>
-                  <strong [ngClass]="isStandingOverCeiling() ? 'text-neon-rose' : 'text-neon-emerald'" class="font-mono">
+                  <strong [ngClass]="isStandingOverCeiling() ? 'text-brand-coral' : 'text-brand-emerald'" class="font-mono">
                     {{ allocatedStandingTickets() | number }} / {{ selectedVenue()?.standingCapacity | number }} vé
                   </strong>
                 </div>
                 @if (isStandingOverCeiling()) {
-                  <p class="text-neon-rose text-[11px] font-bold mt-1">
+                  <p class="text-brand-coral text-[11px] font-bold mt-1">
                     🚨 CẢNH BÁO: Số lượng vé đứng phát hành vượt quá hạn mức tối đa cho phép của địa điểm ({{ selectedVenue()?.standingCapacity }} vé)!
                   </p>
                 }
@@ -338,22 +338,22 @@ interface PreviewSeat {
             <!-- 2D SVG Map Preview Card -->
             @if (eventForm.get('ticketingMode')?.value === 2) {
               <!-- Mode 2: Standing Only Preview Banner -->
-              <div class="glass-card border border-neon-cyan/30 rounded-3xl p-8 space-y-4 shadow-2xl text-center backdrop-blur-2xl">
+              <div class="glass-card border border-brand-cyan/30 rounded-3xl p-8 space-y-4 shadow-2xl text-center">
                 <span class="text-5xl block animate-bounce">🎸</span>
                 <h3 class="text-base font-black text-white uppercase tracking-wider">Chế Độ Vé Đứng Tự Do (General Admission)</h3>
                 <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
                   Khán giả sẽ chọn số lượng vé (+/-) và quét mã QR tại cổng. Hệ thống không vẽ sơ đồ ghế để giữ tốc độ booking nhanh tối đa.
                 </p>
-                <div class="p-4 bg-obsidian-surface rounded-2xl border border-white/10 inline-block text-left text-xs space-y-1.5 w-full">
-                  <p class="text-neon-cyan font-bold uppercase tracking-wider text-[10px]">Quy chuẩn kiểm soát vé đứng:</p>
+                <div class="p-4 bg-canvas-card rounded-2xl border border-white/10 inline-block text-left text-xs space-y-1.5 w-full">
+                  <p class="text-brand-cyan font-bold uppercase tracking-wider text-[10px]">Quy chuẩn kiểm soát vé đứng:</p>
                   <p class="text-slate-300 text-[11px]">• Giới hạn theo hạn mức sức chứa của địa điểm</p>
                   <p class="text-slate-300 text-[11px]">• Tự động khóa kho khi bán đủ số lượng (Zero Overselling)</p>
                   <p class="text-slate-300 text-[11px]">• Xuất vé điện tử có mã QR ký số HMAC-SHA256</p>
                 </div>
               </div>
             } @else {
-              <!-- 2D SVG Map Preview Card for Seated and Hybrid -->
-              <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+              <!-- 2D SVG Map Preview Card for Seated and Hybrid (Fast SVG, No Filters) -->
+              <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <h3 class="text-xs font-black text-white uppercase tracking-wider">
@@ -361,19 +361,19 @@ interface PreviewSeat {
                     </h3>
                     <p class="text-[10px] text-slate-400">Render trực tiếp từ Master Layout của địa điểm</p>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-neon-violet/20 text-neon-violet border border-neon-violet/30">
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/30">
                     {{ previewSeats().length }} Ghế
                   </span>
                 </div>
 
                 <!-- Stage Indicator -->
-                <div class="w-full py-2 rounded-xl bg-gradient-to-r from-obsidian-surface via-neon-violet/20 to-obsidian-surface border border-neon-violet/40 text-center shadow-[0_0_15px_rgba(139,92,246,0.2)]">
-                  <span class="text-[10px] font-black tracking-widest text-white uppercase drop-shadow">🎭 SÂN KHẤU CHÍNH (STAGE)</span>
+                <div class="w-full py-2 rounded-xl bg-gradient-to-r from-canvas-card via-brand-cyan/20 to-canvas-card border border-brand-cyan/40 text-center shadow-glow-cyan">
+                  <span class="text-[10px] font-black tracking-widest text-brand-cyan uppercase">🎭 SÂN KHẤU CHÍNH (STAGE)</span>
                 </div>
 
                 <!-- SVG Canvas Container -->
-                <div class="overflow-x-auto bg-obsidian-base p-4 rounded-2xl border border-white/10 flex justify-center custom-scrollbar">
-                  <svg [attr.width]="svgWidth()" [attr.height]="svgHeight()" class="select-none filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+                <div class="overflow-x-auto bg-canvas p-4 rounded-2xl border border-white/10 flex justify-center">
+                  <svg [attr.width]="svgWidth()" [attr.height]="svgHeight()" class="select-none">
                     @for (s of previewSeats(); track s.id) {
                       <g [attr.transform]="'translate(' + s.cx + ',' + s.cy + ')'">
                         <circle cx="10" cy="10" r="8" [attr.fill]="s.color" opacity="0.95" stroke="#ffffff" stroke-width="0.5" />
@@ -388,7 +388,7 @@ interface PreviewSeat {
                 <!-- Legend -->
                 <div class="flex flex-wrap items-center justify-center gap-3 pt-2 text-[10px]">
                   @for (z of zones(); track z.name) {
-                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian-surface/60 border border-white/10">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-canvas-card border border-white/10">
                       <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="z.colorHex"></span>
                       <span class="text-slate-300 font-semibold">{{ z.name }}: {{ z.price | number }} ₫</span>
                     </div>
@@ -398,9 +398,9 @@ interface PreviewSeat {
             }
 
             <!-- Revenue Forecast Summary Card -->
-            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-3 shadow-2xl backdrop-blur-2xl">
+            <div class="glass-card rounded-3xl p-6 space-y-3 shadow-2xl">
               <h3 class="text-xs font-black text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <span class="text-neon-emerald">📊</span>
+                <span class="text-brand-emerald">📊</span>
                 Dự Toán Doanh Thu Khi Cháy Vé (Sold-Out)
               </h3>
               <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
@@ -412,7 +412,7 @@ interface PreviewSeat {
                 }
                 <div class="flex justify-between items-baseline text-sm pt-3 border-t border-white/10 font-bold">
                   <span class="text-white text-xs uppercase tracking-wider">Tổng Doanh Thu Tối Đa:</span>
-                  <span class="text-xl font-black text-neon-emerald font-mono tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+                  <span class="text-xl font-black text-brand-emerald font-mono tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
                     {{ potentialRevenue() | number }} ₫
                   </span>
                 </div>
@@ -518,8 +518,8 @@ export class AdminCreateEventComponent implements OnInit {
     if (vSeats.length > 0) {
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       const colorByZone: Record<string, string> = {
-        'VIP Zone': '#a855f7',
-        'Standard Zone': '#06b6d4'
+        'VIP Zone': '#0284c7',
+        'Standard Zone': '#00f0ff'
       };
 
       for (const s of vSeats) {
@@ -527,7 +527,7 @@ export class AdminCreateEventComponent implements OnInit {
 
         const rowIndex = alphabet.indexOf(s.row);
         const colNum = parseInt(s.number, 10) || 1;
-        const color = colorByZone[s.zone] || '#8b5cf6';
+        const color = colorByZone[s.zone] || '#0284c7';
 
         seats.push({
           id: s.id,
@@ -616,8 +616,8 @@ export class AdminCreateEventComponent implements OnInit {
           const stdSeats = layout.seats.filter((s: { zone: string }) => s.zone === 'Standard Zone').length;
 
           const parsedZones: ZoneConfig[] = [
-            { name: 'VIP Zone', rows: ['A', 'B'], colorHex: '#a855f7', price: 1500000, totalSeats: vipSeats },
-            { name: 'Standard Zone', rows: ['C', 'D'], colorHex: '#06b6d4', price: 800000, totalSeats: stdSeats }
+            { name: 'VIP Zone', rows: ['A', 'B'], colorHex: '#0284c7', price: 1500000, totalSeats: vipSeats },
+            { name: 'Standard Zone', rows: ['C', 'D'], colorHex: '#00f0ff', price: 800000, totalSeats: stdSeats }
           ].filter(z => z.totalSeats > 0);
 
           this.zones.set(parsedZones);
@@ -630,7 +630,7 @@ export class AdminCreateEventComponent implements OnInit {
           const parsedZones: ZoneConfig[] = layout.zones.map((z: { name: string; rows: string[]; colorHex?: string }, i: number) => ({
             name: z.name,
             rows: z.rows || [],
-            colorHex: z.colorHex || (i === 0 ? '#a855f7' : '#06b6d4'),
+            colorHex: z.colorHex || (i === 0 ? '#0284c7' : '#00f0ff'),
             price: i === 0 ? 1500000 : 800000,
             totalSeats: (z.rows?.length || 0) * seatsPerRow
           }));
@@ -644,8 +644,8 @@ export class AdminCreateEventComponent implements OnInit {
 
     this.venueSeats.set([]);
     this.zones.set([
-      { name: 'VIP Zone', rows: ['A', 'B'], colorHex: '#a855f7', price: 1500000, totalSeats: 20 },
-      { name: 'Standard Zone', rows: ['C', 'D'], colorHex: '#06b6d4', price: 800000, totalSeats: 40 }
+      { name: 'VIP Zone', rows: ['A', 'B'], colorHex: '#0284c7', price: 1500000, totalSeats: 20 },
+      { name: 'Standard Zone', rows: ['C', 'D'], colorHex: '#00f0ff', price: 800000, totalSeats: 40 }
     ]);
   }
 

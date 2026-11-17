@@ -46,7 +46,7 @@ export interface ParsedMasterLayout {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30">
               🏛️ QUẢN LÝ MẶT BẰNG & ĐỊA ĐIỂM
             </span>
             <span class="text-xs text-slate-400">• {{ venues().length }} địa điểm trên sàn</span>
@@ -62,7 +62,7 @@ export interface ParsedMasterLayout {
             <span>{{ loading() ? 'Đang tải...' : 'Làm mới' }}</span>
           </button>
           <button (click)="openCreateModal()"
-            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30 flex items-center gap-2">
+            class="px-4 py-2 rounded-xl bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold text-xs font-bold transition shadow-lg shadow-glow-cyan flex items-center gap-2">
             <span>➕</span>
             <span>Thêm Địa Điểm Mới</span>
           </button>
@@ -75,14 +75,14 @@ export interface ParsedMasterLayout {
           <span class="text-slate-500 text-sm">🔍</span>
           <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()"
             placeholder="Tìm theo tên địa điểm, địa chỉ, thành phố..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan" />
         </div>
 
         <!-- Status Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button (click)="selectedStatus.set(null); applyFilter()"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition"
-            [ngClass]="selectedStatus() === null ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'">
+            [ngClass]="selectedStatus() === null ? 'bg-brand-cyan text-canvas font-bold' : 'bg-slate-800 text-slate-400 hover:text-white'">
             Tất cả
           </button>
           <button (click)="selectedStatus.set(3); applyFilter()"
@@ -141,7 +141,7 @@ export interface ParsedMasterLayout {
                              alt="Venue" class="w-12 h-10 object-cover rounded-lg shrink-0 border border-slate-800" />
                         <div>
                           <p class="font-bold text-white text-xs">{{ v.name }}</p>
-                          <span class="text-[10px] font-mono text-purple-400">/{{ v.slug }}</span>
+                          <span class="text-[10px] font-mono text-brand-cyan">/{{ v.slug }}</span>
                         </div>
                       </div>
                     </td>
@@ -154,7 +154,7 @@ export interface ParsedMasterLayout {
                     </td>
 
                     <td class="py-3.5 px-4 whitespace-nowrap">
-                      <span class="text-sm font-extrabold text-purple-300">{{ v.totalCapacity | number }}</span>
+                      <span class="text-sm font-extrabold text-brand-cyan">{{ v.totalCapacity | number }}</span>
                       <span class="text-[10px] text-slate-500 ml-1">chỗ ngồi</span>
                     </td>
 
@@ -193,7 +193,7 @@ export interface ParsedMasterLayout {
                     <td class="py-3.5 px-4 text-right whitespace-nowrap">
                       <div class="flex items-center justify-end gap-1.5">
                         <button (click)="openLayoutModal(v)"
-                          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold text-[11px] border border-slate-700 transition flex items-center gap-1">
+                          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-brand-cyan font-bold text-[11px] border border-slate-700 transition flex items-center gap-1">
                           <span>🗺️</span>
                           <span>Xem Layout</span>
                         </button>
@@ -226,7 +226,7 @@ export interface ParsedMasterLayout {
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 class="text-base font-extrabold text-white">Đăng ký Cơ sở & Thiết kế Sơ đồ Ghế Master</h3>
-                <p class="text-xs text-purple-400">Tô màu phân loại trực tiếp từng ghế: VIP, Thường hoặc Lối đi</p>
+                <p class="text-xs text-brand-cyan">Tô màu phân loại trực tiếp từng ghế: VIP, Thường hoặc Lối đi</p>
               </div>
               <button (click)="isCreateModalOpen.set(false)" class="text-slate-400 hover:text-white text-lg">✕</button>
             </div>
@@ -237,12 +237,12 @@ export interface ParsedMasterLayout {
                 <div>
                   <label class="block text-slate-300 font-semibold mb-1">Tên địa điểm / Hội trường *</label>
                   <input type="text" formControlName="name" placeholder="VD: Nhà Hát Lớn Hà Nội"
-                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-brand-cyan" />
                 </div>
                 <div>
                   <label class="block text-slate-300 font-semibold mb-1">Tỉnh / Thành phố *</label>
                   <input type="text" formControlName="city" placeholder="VD: Hà Nội"
-                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-brand-cyan" />
                 </div>
               </div>
 
@@ -250,12 +250,12 @@ export interface ParsedMasterLayout {
                 <div>
                   <label class="block text-slate-300 font-semibold mb-1">Địa chỉ chi tiết *</label>
                   <input type="text" formControlName="address" placeholder="VD: Số 01 Tràng Tiền, Hoàn Kiếm"
-                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-brand-cyan" />
                 </div>
                 <div>
                   <label class="block text-slate-300 font-semibold mb-1">Ảnh đại diện (URL)</label>
                   <input type="text" formControlName="imageUrl" placeholder="https://..."
-                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+                    class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-brand-cyan" />
                 </div>
               </div>
 
@@ -264,10 +264,10 @@ export interface ParsedMasterLayout {
                 <label class="block text-slate-300 font-semibold mb-1">Loại hình Cơ sở Mặt bằng (Venue Type) *</label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label class="p-3.5 bg-slate-950 border rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-2"
-                    [ngClass]="createVenueForm.get('venueType')?.value === 1 ? 'border-purple-500 bg-purple-950/20 ring-1 ring-purple-500' : 'border-slate-800 hover:border-slate-700'">
+                    [ngClass]="createVenueForm.get('venueType')?.value === 1 ? 'border-brand-cyan bg-cyan-950/20 ring-1 ring-brand-cyan' : 'border-slate-800 hover:border-slate-700'">
                     <div class="flex items-start justify-between">
                       <span class="text-xl">🎭</span>
-                      <input type="radio" formControlName="venueType" [value]="1" class="accent-purple-600" />
+                      <input type="radio" formControlName="venueType" [value]="1" class="accent-brand-cyan" />
                     </div>
                     <div>
                       <p class="font-extrabold text-white text-[11px]">Thuần Ghế Ngồi</p>
@@ -319,7 +319,7 @@ export interface ParsedMasterLayout {
 
               <!-- Interactive Seat Painter Workspace (Chỉ hiện nếu có ghế ngồi: Mode 1 hoặc 3) -->
               @if (createVenueForm.get('venueType')?.value !== 2) {
-                <div class="p-5 bg-slate-950 border border-purple-500/30 rounded-2xl space-y-4 shadow-inner">
+                <div class="p-5 bg-slate-950 border border-brand-cyan/30 rounded-2xl space-y-4 shadow-inner">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
                   <div>
                     <h4 class="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-1.5">
@@ -353,8 +353,8 @@ export interface ParsedMasterLayout {
 
                     <button type="button" (click)="currentBrush.set('VIP Zone')"
                       class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1.5"
-                      [ngClass]="currentBrush() === 'VIP Zone' ? 'bg-purple-600 text-white border-purple-400 shadow-lg shadow-purple-600/40 ring-2 ring-purple-400' : 'bg-slate-800 text-purple-300 border-purple-500/40'">
-                      <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                      [ngClass]="currentBrush() === 'VIP Zone' ? 'bg-brand-cyan text-canvas font-bold border-brand-cyan shadow-lg shadow-glow-cyan ring-2 ring-brand-cyan' : 'bg-slate-800 text-brand-cyan border-brand-cyan/40'">
+                      <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan"></span>
                       <span>VIP Zone</span>
                     </button>
 
@@ -377,7 +377,7 @@ export interface ParsedMasterLayout {
                   <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
                     <span class="text-slate-500 font-semibold mr-1">Mẫu sân khấu:</span>
                     <button type="button" (click)="applyTheaterPreset()"
-                      class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-purple-300 rounded-lg border border-slate-700 transition"
+                      class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-brand-cyan rounded-lg border border-slate-700 transition"
                       title="Nhà hát / Thính phòng: Lối đi giữa, cụm VIP trung tâm">
                       🏛️ Nhà hát
                     </button>
@@ -404,7 +404,7 @@ export interface ParsedMasterLayout {
                 </div>
 
                 <!-- Stage Indicator -->
-                <div class="w-full py-1.5 rounded-lg bg-gradient-to-r from-slate-900 via-purple-950/60 to-slate-900 border border-slate-800 text-center">
+                <div class="w-full py-1.5 rounded-lg bg-gradient-to-r from-slate-900 via-cyan-950/60 to-slate-900 border border-slate-800 text-center">
                   <span class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">SÂN KHẤU CHÍNH (STAGE)</span>
                 </div>
 
@@ -423,7 +423,7 @@ export interface ParsedMasterLayout {
                             [title]="seat.id + ' (' + seat.zone + ') - Nhấp hoặc rê chuột để tô liên tục'"
                             class="w-7 h-7 rounded-lg text-[9px] font-extrabold flex items-center justify-center transition-all duration-150 transform hover:scale-110 active:scale-95"
                             [ngClass]="{
-                              'bg-purple-600 hover:bg-purple-500 text-white shadow-sm shadow-purple-600/30 ring-1 ring-purple-400/50': seat.zone === 'VIP Zone',
+                              'bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold shadow-sm shadow-glow-cyan ring-1 ring-brand-cyan/50': seat.zone === 'VIP Zone',
                               'bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-600/30 ring-1 ring-sky-400/50': seat.zone === 'Standard Zone',
                               'bg-transparent border border-dashed border-slate-800 hover:border-slate-600 text-transparent hover:text-slate-600': seat.zone === 'Space'
                             }">
@@ -439,7 +439,7 @@ export interface ParsedMasterLayout {
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs pt-1">
                   <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl">
                     <span class="text-slate-500 text-[10px] block">Ghế VIP</span>
-                    <strong class="text-purple-400">{{ vipSeatsCount() }} chỗ</strong>
+                    <strong class="text-brand-cyan">{{ vipSeatsCount() }} chỗ</strong>
                   </div>
                   <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl">
                     <span class="text-slate-500 text-[10px] block">Ghế Thường</span>
@@ -449,8 +449,8 @@ export interface ParsedMasterLayout {
                     <span class="text-slate-500 text-[10px] block">Lối đi / Ẩn</span>
                     <strong class="text-slate-400">{{ spaceSeatsCount() }} ô</strong>
                   </div>
-                  <div class="p-2 bg-purple-950/30 border border-purple-500/40 rounded-xl">
-                    <span class="text-purple-300 text-[10px] block font-semibold">Sức Chứa Thực</span>
+                  <div class="p-2 bg-cyan-950/30 border border-brand-cyan/40 rounded-xl">
+                    <span class="text-brand-cyan text-[10px] block font-semibold">Sức Chứa Thực</span>
                     <strong class="text-emerald-400 text-sm font-extrabold">{{ sellableCapacity() }} ghế</strong>
                   </div>
                 </div>
@@ -477,7 +477,7 @@ export interface ParsedMasterLayout {
                   Hủy
                 </button>
                 <button type="submit" [disabled]="createVenueForm.invalid || creatingVenue() || totalCalculatedCapacity() === 0"
-                  class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold shadow-lg shadow-purple-600/30">
+                  class="px-5 py-2 rounded-xl bg-brand-cyan hover:bg-cyan-500 disabled:opacity-50 text-white font-bold shadow-lg shadow-glow-cyan">
                   {{ creatingVenue() ? 'Đang tạo...' : '🚀 Lưu Sơ Đồ & Đăng Ký Địa Điểm' }}
                 </button>
               </div>
@@ -493,7 +493,7 @@ export interface ParsedMasterLayout {
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 class="text-base font-extrabold text-white">Sơ đồ ghế Master (Physical Layout)</h3>
-                <p class="text-xs text-purple-400">{{ activeVenueModal()?.name }}</p>
+                <p class="text-xs text-brand-cyan">{{ activeVenueModal()?.name }}</p>
               </div>
               <button (click)="activeVenueModal.set(null)" class="text-slate-400 hover:text-white text-lg">✕</button>
             </div>

@@ -17,22 +17,19 @@ export interface SeatItem {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="glass-panel border border-white/10 rounded-3xl p-6 select-none relative overflow-hidden backdrop-blur-2xl shadow-2xl">
-      <!-- Background Ambient Grid & Radial Beam -->
-      <div class="absolute inset-0 bg-radial-at-t from-neon-violet/10 via-transparent to-transparent pointer-events-none"></div>
-
+    <div class="glass-panel rounded-3xl p-6 select-none relative overflow-hidden shadow-2xl">
       <!-- Header: Title & Zoom Controls -->
       <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/10 relative z-10">
         <div>
           <h4 class="text-sm font-black text-white flex items-center gap-2 uppercase tracking-wider">
-            <span class="w-2.5 h-2.5 rounded-full bg-neon-cyan shadow-[0_0_8px_#06b6d4]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan shadow-glow-cyan"></span>
             Sơ Đồ Ghế Khán Đài 2D
           </h4>
           <p class="text-[11px] text-slate-400">Chọn vị trí ngồi thực tế. Di chuột để xem chi tiết từng ghế.</p>
         </div>
 
         <!-- Zoom / Reset Controls -->
-        <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-obsidian-surface/80 border border-white/10 backdrop-blur-md">
+        <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-canvas-card border border-white/10">
           <button
             type="button"
             (click)="zoomOut()"
@@ -40,7 +37,7 @@ export interface SeatItem {
             class="w-7 h-7 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition text-sm font-bold active:scale-95">
             -
           </button>
-          <span class="text-[10px] font-mono font-bold text-neon-cyan w-11 text-center">
+          <span class="text-[10px] font-mono font-bold text-brand-cyan w-11 text-center">
             {{ (zoomLevel() * 100).toFixed(0) }}%
           </span>
           <button
@@ -60,56 +57,39 @@ export interface SeatItem {
         </div>
       </div>
 
-      <!-- 3D Curved Neon Arc Stage -->
-      <div class="relative mb-12 text-center z-10">
-        <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-4/5 h-28 bg-gradient-to-b from-neon-violet/20 via-neon-cyan/10 to-transparent blur-2xl pointer-events-none"></div>
+      <!-- 3D Curved Electric Cyan Stage (Hardware-accelerated) -->
+      <div class="relative mb-10 text-center z-10">
         <div class="relative inline-flex items-center justify-center">
-          <div class="relative px-10 py-3 rounded-b-3xl bg-gradient-to-r from-obsidian-surface via-neon-violet/25 to-obsidian-surface border-b-2 border-x border-neon-violet/80 shadow-[0_12px_35px_rgba(139,92,246,0.4)] backdrop-blur-md">
-            <span class="text-xs font-black tracking-[0.25em] text-white drop-shadow-[0_0_12px_rgba(139,92,246,0.9)] flex items-center gap-2.5 uppercase">
-              <span class="w-2 h-2 rounded-full bg-neon-cyan animate-ping"></span>
+          <div class="relative px-10 py-3 rounded-b-3xl bg-gradient-to-r from-canvas-card via-brand-cyan/20 to-canvas-card border-b-2 border-x border-brand-cyan/80 shadow-glow-cyan">
+            <span class="text-xs font-black tracking-[0.25em] text-brand-cyan flex items-center gap-2.5 uppercase">
+              <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span>
               🎭 SÂN KHẤU TRÌNH DIỄN (MAIN STAGE)
-              <span class="w-2 h-2 rounded-full bg-neon-violet animate-ping"></span>
+              <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
             </span>
           </div>
         </div>
       </div>
 
-      <!-- SVG 2D Interactive Seat Map Container with Zoom -->
-      <div class="w-full overflow-auto flex justify-center py-6 min-h-[380px] relative z-10 custom-scrollbar">
-        <div [style.transform]="'scale(' + zoomLevel() + ')'"
-             style="transform-origin: top center; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);">
-          <svg [attr.viewBox]="svgViewBox()" class="max-w-full h-auto min-w-[620px] filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
-            <defs>
-              <!-- Selected Seat Glow Filter -->
-              <filter id="emeraldGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#10b981" flood-opacity="0.9" />
-              </filter>
-              <!-- VIP Glow Filter -->
-              <filter id="violetGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#8b5cf6" flood-opacity="0.6" />
-              </filter>
-              <!-- Standard Glow Filter -->
-              <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#06b6d4" flood-opacity="0.5" />
-              </filter>
-            </defs>
-
+      <!-- SVG 2D Interactive Seat Map Container with 60FPS Hardware Acceleration -->
+      <div class="w-full overflow-auto flex justify-center py-4 min-h-[360px] relative z-10">
+        <div [style.transform]="'scale(' + zoomLevel() + ') translateZ(0)'"
+             style="transform-origin: top center; transition: transform 0.15s ease-out; will-change: transform;">
+          <svg [attr.viewBox]="svgViewBox()" class="max-w-full h-auto min-w-[620px]">
             @for (row of seatRows(); track row.rowName) {
               <!-- Row Label Left -->
-              <rect [attr.x]="6" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0b1120" stroke="rgba(255,255,255,0.1)" />
+              <rect [attr.x]="6" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0c1322" stroke="rgba(255,255,255,0.1)" />
               <text [attr.x]="20" [attr.y]="row.y + 21"
-                class="fill-neon-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
+                class="fill-brand-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
                 {{ row.rowName }}
               </text>
 
-              <!-- Seats in Row -->
+              <!-- Seats in Row (Clean Native SVG, Zero Heavy Filter Lag) -->
               @for (seat of row.seats; track seat.id) {
                 <g (click)="onSeatClick(seat)"
                    (mouseenter)="onSeatHover(seat)"
                    (mouseleave)="onSeatLeave()"
-                   class="transition-all duration-200 cursor-pointer"
-                   [class.cursor-not-allowed]="seat.status !== 'Available'"
-                   [attr.filter]="getSeatFilter(seat)">
+                   class="cursor-pointer"
+                   [class.cursor-not-allowed]="seat.status !== 'Available'">
 
                   <!-- Seat Outer Pod -->
                   <rect
@@ -122,7 +102,7 @@ export interface SeatItem {
                     [attr.stroke]="getSeatStrokeColor(seat)"
                     [attr.stroke-width]="selectedSeatIds().has(seat.id) ? 2.5 : 1.5"
                     [attr.opacity]="seat.status === 'Sold' ? 0.35 : (seat.status === 'Locked' ? 0.6 : 1)"
-                    class="transition-all duration-150 hover:brightness-125"
+                    style="transition: fill 0.12s, stroke 0.12s;"
                   />
 
                   <!-- Seat Headrest Line Accent -->
@@ -142,17 +122,17 @@ export interface SeatItem {
                     [attr.x]="seat.x + 19"
                     [attr.y]="row.y + 24"
                     text-anchor="middle"
-                    [attr.fill]="selectedSeatIds().has(seat.id) ? '#ffffff' : (seat.status === 'Sold' ? '#64748b' : '#f8fafc')"
-                    class="text-[11px] font-bold tracking-tight pointer-events-none select-none">
+                    [attr.fill]="selectedSeatIds().has(seat.id) ? '#070a12' : (seat.status === 'Sold' ? '#64748b' : '#f8fafc')"
+                    class="text-[11px] font-black tracking-tight pointer-events-none select-none">
                     {{ seat.seatNumber }}
                   </text>
                 </g>
               }
 
               <!-- Row Label Right -->
-              <rect [attr.x]="rowWidth() - 34" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0b1120" stroke="rgba(255,255,255,0.1)" />
+              <rect [attr.x]="rowWidth() - 34" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0c1322" stroke="rgba(255,255,255,0.1)" />
               <text [attr.x]="rowWidth() - 20" [attr.y]="row.y + 21"
-                class="fill-neon-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
+                class="fill-brand-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
                 {{ row.rowName }}
               </text>
             }
@@ -162,18 +142,18 @@ export interface SeatItem {
 
       <!-- Hover Tooltip Floating Card -->
       @if (hoveredSeat(); as hSeat) {
-        <div class="mt-2 p-3 bg-obsidian-surface/90 border border-neon-cyan/40 rounded-2xl flex items-center justify-between gap-4 backdrop-blur-xl shadow-[0_4px_20px_rgba(6,182,212,0.25)] animate-fade-in relative z-20">
+        <div class="mt-2 p-3 bg-canvas-card border border-brand-cyan/40 rounded-2xl flex items-center justify-between gap-4 shadow-glow-cyan animate-fade-in relative z-20">
           <div class="flex items-center gap-3">
             <span class="w-3.5 h-3.5 rounded-full" [style.backgroundColor]="getSeatFillColor(hSeat)"></span>
             <div>
               <p class="text-xs font-black text-white flex items-center gap-2">
                 <span>Hàng {{ hSeat.rowName }} - Ghế số {{ hSeat.seatNumber }}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                  [ngClass]="hSeat.status === 'Available' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : (hSeat.status === 'Locked' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800 text-slate-400')">
+                  [ngClass]="hSeat.status === 'Available' ? 'bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40' : (hSeat.status === 'Locked' ? 'bg-brand-amber/20 text-brand-amber border border-brand-amber/40' : 'bg-slate-800 text-slate-400')">
                   {{ hSeat.status === 'Available' ? 'Có thể chọn' : (hSeat.status === 'Locked' ? 'Đang giữ chỗ' : 'Đã bán') }}
                 </span>
               </p>
-              <p class="text-[11px] text-slate-400">{{ hSeat.tierName }} • Giá niêm yết: <span class="font-extrabold text-neon-cyan">{{ hSeat.price | number:'1.0-0' }} ₫</span></p>
+              <p class="text-[11px] text-slate-400">{{ hSeat.tierName }} • Giá niêm yết: <span class="font-extrabold text-brand-cyan">{{ hSeat.price | number:'1.0-0' }} ₫</span></p>
             </div>
           </div>
           <div class="text-xs font-semibold text-slate-400">
@@ -182,25 +162,25 @@ export interface SeatItem {
         </div>
       }
 
-      <!-- Legend -->
+      <!-- Legend (New Clean Color Palette) -->
       <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300 relative z-10">
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-card/60 border border-neon-violet/30">
-          <div class="w-3.5 h-3.5 rounded-lg bg-gradient-to-br from-neon-violet to-purple-800 border border-neon-violet shadow-[0_0_8px_#8b5cf6]"></div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-canvas-card border border-brand-blue/30">
+          <div class="w-3.5 h-3.5 rounded-lg bg-brand-blue border border-sky-400 shadow-glow-blue"></div>
           <span class="font-medium text-slate-200">VIP (Hàng A-B)</span>
         </div>
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-card/60 border border-neon-cyan/30">
-          <div class="w-3.5 h-3.5 rounded-lg bg-gradient-to-br from-neon-cyan to-cyan-800 border border-neon-cyan shadow-[0_0_8px_#06b6d4]"></div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-canvas-card border border-brand-cyan/30">
+          <div class="w-3.5 h-3.5 rounded-lg bg-cyan-950 border border-brand-cyan shadow-glow-cyan"></div>
           <span class="font-medium text-slate-200">Standard (Hàng C-F)</span>
         </div>
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-          <div class="w-3.5 h-3.5 rounded-lg bg-emerald-500 border border-emerald-300 ring-2 ring-emerald-500/40"></div>
-          <span class="font-bold text-emerald-400">Đang chọn</span>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-emerald/15 border border-brand-emerald/50 shadow-glow-emerald">
+          <div class="w-3.5 h-3.5 rounded-lg bg-brand-emerald border border-emerald-300 ring-2 ring-brand-emerald/40"></div>
+          <span class="font-bold text-brand-emerald">Đang chọn</span>
         </div>
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-card/60 border border-amber-500/30">
-          <div class="w-3.5 h-3.5 rounded-lg bg-amber-500/40 border border-amber-500"></div>
-          <span class="text-amber-300">Đang giữ chỗ</span>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-canvas-card border border-brand-amber/30">
+          <div class="w-3.5 h-3.5 rounded-lg bg-brand-amber/40 border border-brand-amber"></div>
+          <span class="text-brand-amber">Đang giữ chỗ</span>
         </div>
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-card/40 border border-white/5 opacity-50">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-canvas-card/40 border border-white/5 opacity-50">
           <div class="w-3.5 h-3.5 rounded-lg bg-slate-800 border border-slate-700"></div>
           <span class="text-slate-500">Đã bán</span>
         </div>
@@ -322,19 +302,13 @@ export class SeatMapComponent {
     if (this.selectedSeatIds().has(seat.id)) return '#10b981';
     if (seat.status === 'Sold') return '#1e293b';
     if (seat.status === 'Locked') return '#78350f';
-    return seat.rowName === 'A' || seat.rowName === 'B' ? '#4c1d95' : '#0e7490';
+    return seat.rowName === 'A' || seat.rowName === 'B' ? '#0369a1' : '#0c1322';
   }
 
   getSeatStrokeColor(seat: SeatItem): string {
-    if (this.selectedSeatIds().has(seat.id)) return '#6ee7b7';
+    if (this.selectedSeatIds().has(seat.id)) return '#34d399';
     if (seat.status === 'Sold') return '#334155';
     if (seat.status === 'Locked') return '#f59e0b';
-    return seat.rowName === 'A' || seat.rowName === 'B' ? '#a855f7' : '#06b6d4';
-  }
-
-  getSeatFilter(seat: SeatItem): string | null {
-    if (this.selectedSeatIds().has(seat.id)) return 'url(#emeraldGlow)';
-    if (seat.status !== 'Available') return null;
-    return seat.rowName === 'A' || seat.rowName === 'B' ? 'url(#violetGlow)' : 'url(#cyanGlow)';
+    return seat.rowName === 'A' || seat.rowName === 'B' ? '#38bdf8' : '#00f0ff';
   }
 }

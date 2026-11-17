@@ -46,18 +46,18 @@ interface RoleItem {
       <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex flex-wrap gap-4 items-center justify-between">
         <div class="flex-1 min-w-[240px]">
           <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="loadUsers()" placeholder="Tìm theo Email, Họ tên hoặc Số điện thoại..."
-            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-brand-cyan" />
         </div>
         <div class="flex items-center gap-3">
           <select [(ngModel)]="selectedRoleFilter" (change)="loadUsers()"
-            class="px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500">
+            class="px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-brand-cyan">
             <option value="">-- Tất cả vai trò --</option>
             <option value="SUPER_ADMIN">Quản trị viên cấp cao</option>
             <option value="ORGANIZER">Ban tổ chức</option>
             <option value="STAFF">Nhân viên soát vé</option>
             <option value="CUSTOMER">Khách hàng</option>
           </select>
-          <button (click)="loadUsers()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs transition">
+          <button (click)="loadUsers()" class="px-4 py-2.5 bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold font-bold rounded-xl text-xs transition">
             Tìm kiếm
           </button>
         </div>
@@ -95,7 +95,7 @@ interface RoleItem {
                     <td class="py-3.5 px-4">
                       <div class="flex flex-wrap gap-1">
                         @for (role of user.roleNames; track role) {
-                          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/30">
                             {{ role }}
                           </span>
                         }
@@ -115,7 +115,7 @@ interface RoleItem {
                     </td>
                     <td class="py-3.5 px-4 text-right space-x-2">
                       <button (click)="openRoleModal(user)"
-                        class="px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white transition font-semibold text-[11px] border border-purple-500/30">
+                        class="px-2.5 py-1 rounded-lg bg-brand-cyan/20 hover:bg-brand-cyan text-brand-cyan hover:text-white transition font-semibold text-[11px] border border-brand-cyan/30">
                         🛡️ Gán Vai trò
                       </button>
                       <button (click)="toggleStatus(user)"
@@ -146,20 +146,20 @@ interface RoleItem {
 
             <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80 text-xs space-y-1">
               <p class="text-slate-400">Tài khoản: <strong class="text-white">{{ activeUserModal()?.fullName }}</strong></p>
-              <p class="text-slate-400">Email: <strong class="text-purple-300 font-mono">{{ activeUserModal()?.email }}</strong></p>
+              <p class="text-slate-400">Email: <strong class="text-brand-cyan font-mono">{{ activeUserModal()?.email }}</strong></p>
             </div>
 
             <div class="space-y-3">
               <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Chọn các vai trò đảm nhiệm:</label>
               <div class="space-y-2 max-h-56 overflow-y-auto">
                 @for (role of availableRoles(); track role.id) {
-                  <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800/80 hover:border-purple-500/50 cursor-pointer transition">
+                  <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800/80 hover:border-brand-cyan/50 cursor-pointer transition">
                     <div>
                       <p class="text-xs font-bold text-white">{{ role.name }}</p>
                       <p class="text-[10px] text-slate-500 font-mono">{{ role.code }}</p>
                     </div>
                     <input type="checkbox" [checked]="isRoleSelected(role.id)" (change)="toggleRoleSelection(role.id)"
-                      class="w-4 h-4 rounded text-purple-600 bg-slate-900 border-slate-700 focus:ring-purple-500" />
+                      class="w-4 h-4 rounded text-cyan-600 bg-slate-900 border-slate-700 focus:ring-brand-cyan" />
                   </label>
                 }
               </div>
@@ -167,7 +167,7 @@ interface RoleItem {
 
             <div class="flex items-center gap-3 pt-2">
               <button (click)="saveUserRoles()" [disabled]="savingRoles()"
-                class="flex-1 py-2.5 px-4 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 text-white text-xs transition shadow-lg shadow-purple-600/30">
+                class="flex-1 py-2.5 px-4 rounded-xl font-bold bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold text-xs transition shadow-lg shadow-glow-cyan">
                 {{ savingRoles() ? 'Đang lưu...' : 'Lưu Phân quyền' }}
               </button>
               <button (click)="closeModal()"

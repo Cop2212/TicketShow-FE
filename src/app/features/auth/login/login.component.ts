@@ -10,20 +10,17 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
     <div class="min-h-[80vh] flex items-center justify-center px-4 py-12 animate-fade-in relative">
-      <!-- Ambient Backlight -->
-      <div class="absolute w-96 h-96 bg-neon-violet/15 rounded-full blur-3xl pointer-events-none -top-10"></div>
-
-      <div class="max-w-md w-full space-y-8 glass-card border border-white/15 p-8 sm:p-10 rounded-3xl shadow-2xl backdrop-blur-2xl relative z-10">
+      <div class="max-w-md w-full space-y-8 glass-card border border-white/10 p-8 sm:p-10 rounded-3xl shadow-2xl relative z-10">
         <div class="text-center space-y-2">
-          <div class="inline-flex p-3 rounded-2xl bg-gradient-to-tr from-neon-violet to-neon-pink shadow-lg shadow-neon-violet/30 text-2xl text-white mb-2">
-            🎟️
+          <div class="inline-flex p-3 rounded-2xl bg-gradient-to-tr from-brand-cyan to-brand-blue shadow-glow-cyan text-2xl text-canvas mb-2">
+            ⚡
           </div>
           <h2 class="text-3xl font-black text-white tracking-tight">Đăng Nhập</h2>
           <p class="text-xs text-slate-400">Truy cập tài khoản TicketShow của bạn</p>
         </div>
 
         @if (errorMessage()) {
-          <div class="p-3.5 bg-rose-500/15 border border-rose-500/40 text-rose-300 rounded-xl text-xs text-center font-semibold animate-shake">
+          <div class="p-3.5 bg-brand-coral/15 border border-brand-coral/40 text-rose-300 rounded-xl text-xs text-center font-semibold animate-shake">
             {{ errorMessage() }}
           </div>
         }
@@ -37,7 +34,7 @@ import { AuthService } from '../../../core/services/auth.service';
               class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
               placeholder="ten@example.com" />
             @if (form.get('email')?.touched && form.get('email')?.invalid) {
-              <p class="text-[10px] text-neon-rose mt-1 font-semibold">Vui lòng nhập địa chỉ email hợp lệ</p>
+              <p class="text-[10px] text-brand-coral mt-1 font-semibold">Vui lòng nhập địa chỉ email hợp lệ</p>
             }
           </div>
 
@@ -49,7 +46,7 @@ import { AuthService } from '../../../core/services/auth.service';
               class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
               placeholder="••••••••" />
             @if (form.get('password')?.touched && form.get('password')?.invalid) {
-              <p class="text-[10px] text-neon-rose mt-1 font-semibold">Mật khẩu không được để trống</p>
+              <p class="text-[10px] text-brand-coral mt-1 font-semibold">Mật khẩu không được để trống</p>
             }
           </div>
 
@@ -63,7 +60,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
         <div class="text-center text-xs text-slate-400 pt-2 border-t border-white/10">
           Chưa có tài khoản?
-          <a routerLink="/auth/register" class="text-neon-cyan hover:text-white font-bold ml-1 transition">
+          <a routerLink="/auth/register" class="text-brand-cyan hover:text-white font-bold ml-1 transition">
             Đăng ký ngay
           </a>
         </div>

@@ -43,8 +43,8 @@ interface DashboardStats {
       <!-- Title & Action Button -->
       <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/30 mb-2">
-            <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 mb-2 shadow-glow-cyan">
+            <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span>
             ENTERPRISE ANALYTICS COCKPIT
           </div>
           <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight">Tổng Quan Hoạt Động</h2>
@@ -67,16 +67,16 @@ interface DashboardStats {
 
       @if (loading()) {
         <div class="py-24 flex flex-col items-center justify-center space-y-4">
-          <div class="w-12 h-12 rounded-full border-4 border-neon-cyan/20 border-t-neon-cyan animate-spin"></div>
+          <div class="w-10 h-10 rounded-full border-4 border-brand-cyan/20 border-t-brand-cyan animate-spin"></div>
           <span class="text-xs text-slate-400 font-mono tracking-widest uppercase">Đang tổng hợp số liệu CSDL thời gian thực...</span>
         </div>
       } @else if (stats()) {
         <!-- Stats Grid (4 KPI Cards) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <!-- Card 1: Doanh thu thực -->
-          <div class="glass-card border border-emerald-500/30 rounded-3xl p-6 space-y-2 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
-            <p class="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Doanh Thu Đã Thu</p>
-            <p class="text-3xl font-black text-neon-emerald tracking-tight font-mono drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+          <div class="glass-card border border-brand-emerald/30 rounded-3xl p-6 space-y-2 shadow-glow-emerald">
+            <p class="text-[10px] font-black text-brand-emerald uppercase tracking-widest">Doanh Thu Đã Thu</p>
+            <p class="text-3xl font-black text-brand-emerald tracking-tight font-mono drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
               {{ stats()?.totalRevenue | number:'1.0-0' }} ₫
             </p>
             <span class="text-[11px] text-slate-400 font-medium block">
@@ -85,21 +85,21 @@ interface DashboardStats {
           </div>
 
           <!-- Card 2: Vé bán ra -->
-          <div class="glass-card border border-neon-violet/30 rounded-3xl p-6 space-y-2 shadow-[0_0_20px_rgba(139,92,246,0.15)]">
-            <p class="text-[10px] font-black text-neon-violet uppercase tracking-widest">Vé Đã Bán / Tổng Ghế</p>
+          <div class="glass-card border border-brand-blue/30 rounded-3xl p-6 space-y-2 shadow-glow-blue">
+            <p class="text-[10px] font-black text-brand-cyan uppercase tracking-widest">Vé Đã Bán / Tổng Ghế</p>
             <p class="text-3xl font-black text-white tracking-tight font-mono">
-              <span class="text-neon-violet drop-shadow-[0_0_12px_rgba(139,92,246,0.5)]">{{ stats()?.totalTicketsSold }}</span>
+              <span class="text-brand-cyan drop-shadow-[0_0_12px_rgba(0,240,255,0.4)]">{{ stats()?.totalTicketsSold }}</span>
               <span class="text-base text-slate-500 font-normal"> / {{ stats()?.totalSeats }}</span>
             </p>
             <span class="text-[11px] text-slate-400 font-medium block">
-              <span class="text-neon-cyan font-bold">{{ getFillRate() }}%</span> công suất khán phòng
+              <span class="text-brand-cyan font-bold">{{ getFillRate() }}%</span> công suất khán phòng
             </span>
           </div>
 
           <!-- Card 3: Tỷ lệ Check-in -->
-          <div class="glass-card border border-amber-500/30 rounded-3xl p-6 space-y-2 shadow-[0_0_20px_rgba(245,158,11,0.15)]">
-            <p class="text-[10px] font-black text-amber-400 uppercase tracking-widest">Tỷ Lệ Soát Vé Tại Cổng</p>
-            <p class="text-3xl font-black text-amber-400 tracking-tight font-mono drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]">
+          <div class="glass-card border border-brand-amber/30 rounded-3xl p-6 space-y-2">
+            <p class="text-[10px] font-black text-brand-amber uppercase tracking-widest">Tỷ Lệ Soát Vé Tại Cổng</p>
+            <p class="text-3xl font-black text-brand-amber tracking-tight font-mono">
               {{ stats()?.overallCheckInRate }}%
             </p>
             <span class="text-[11px] text-slate-400 font-medium block">
@@ -108,19 +108,19 @@ interface DashboardStats {
           </div>
 
           <!-- Card 4: Tổng Show diễn -->
-          <div class="glass-card border border-neon-cyan/30 rounded-3xl p-6 space-y-2 shadow-[0_0_20px_rgba(6,182,212,0.15)]">
-            <p class="text-[10px] font-black text-neon-cyan uppercase tracking-widest">Tổng Sự Kiện</p>
+          <div class="glass-card border border-brand-cyan/30 rounded-3xl p-6 space-y-2 shadow-glow-cyan">
+            <p class="text-[10px] font-black text-brand-cyan uppercase tracking-widest">Tổng Sự Kiện</p>
             <p class="text-3xl font-black text-white tracking-tight font-mono">
               {{ stats()?.totalEvents }}
             </p>
-            <span class="text-[11px] text-emerald-400 font-medium block">
+            <span class="text-[11px] text-brand-emerald font-medium block">
               {{ stats()?.publishedEvents }} show đang mở bán vé
             </span>
           </div>
         </div>
 
         <!-- Recent Events Table -->
-        <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-5 shadow-2xl backdrop-blur-2xl">
+        <div class="glass-card rounded-3xl p-6 space-y-5 shadow-2xl">
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <h3 class="text-base font-black text-white flex items-center gap-2 uppercase tracking-wide">
@@ -129,14 +129,14 @@ interface DashboardStats {
               </h3>
               <p class="text-xs text-slate-400">Theo dõi tiến độ bán vé và doanh thu từng chương trình</p>
             </div>
-            <a routerLink="/admin/events/create" class="text-xs font-bold text-neon-cyan hover:text-white transition">
+            <a routerLink="/admin/events/create" class="text-xs font-bold text-brand-cyan hover:text-white transition">
               + Tạo Sự Kiện Mới
             </a>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-white/10 bg-obsidian-surface/80">
+              <thead class="text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-white/10 bg-canvas-card">
                 <tr>
                   <th class="py-3 px-4">Tên Show Diễn</th>
                   <th class="py-3 px-4">Địa Điểm</th>
@@ -161,18 +161,18 @@ interface DashboardStats {
                     </td>
                     <td class="py-3.5 px-4 text-center">
                       <span class="inline-block px-2.5 py-1 rounded-full font-bold text-[11px]"
-                        [ngClass]="ev.soldSeats > 0 ? 'bg-neon-violet/20 text-neon-violet border border-neon-violet/40' : 'bg-obsidian-surface text-slate-400 border border-white/10'">
+                        [ngClass]="ev.soldSeats > 0 ? 'bg-brand-blue/20 text-brand-cyan border border-brand-cyan/40' : 'bg-canvas-card text-slate-400 border border-white/10'">
                         {{ ev.soldSeats }} / {{ ev.totalSeats }} ghế
                       </span>
                     </td>
-                    <td class="py-3.5 px-4 text-right font-black text-neon-emerald font-mono">
+                    <td class="py-3.5 px-4 text-right font-black text-brand-emerald font-mono">
                       {{ ev.revenue | number:'1.0-0' }} ₫
                     </td>
                     <td class="py-3.5 px-4 text-center">
                       <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
                         [ngClass]="{
-                          'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40': ev.status === 2,
-                          'bg-rose-500/20 text-rose-400 border border-rose-500/40': ev.status === 3,
+                          'bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40': ev.status === 2,
+                          'bg-brand-coral/20 text-brand-coral border border-brand-coral/40': ev.status === 3,
                           'bg-slate-800 text-slate-400 border border-slate-700': ev.status === 1 || ev.status === 4
                         }">
                         {{ ev.status === 2 ? 'ĐANG MỞ BÁN' : (ev.status === 3 ? 'ĐÃ ĐÓNG CỔNG' : 'BẢN NHÁP') }}
@@ -180,7 +180,7 @@ interface DashboardStats {
                     </td>
                     <td class="py-3.5 px-4 text-right">
                       <a [routerLink]="['/events', ev.slug]"
-                        class="px-3 py-1.5 rounded-lg bg-obsidian-surface hover:bg-white/10 text-neon-cyan hover:text-white transition font-bold text-[11px] inline-flex items-center gap-1 border border-white/10">
+                        class="px-3 py-1.5 rounded-lg bg-canvas-card hover:bg-white/10 text-brand-cyan hover:text-white transition font-bold text-[11px] inline-flex items-center gap-1 border border-white/10">
                         <span>Sơ đồ ghế</span>
                         <span>→</span>
                       </a>
@@ -193,7 +193,7 @@ interface DashboardStats {
         </div>
 
         <!-- Recent Orders Table -->
-        <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-5 shadow-2xl backdrop-blur-2xl">
+        <div class="glass-card rounded-3xl p-6 space-y-5 shadow-2xl">
           <div class="pb-3 border-b border-white/10">
             <h3 class="text-base font-black text-white flex items-center gap-2 uppercase tracking-wide">
               <span>💳</span>
@@ -204,7 +204,7 @@ interface DashboardStats {
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-white/10 bg-obsidian-surface/80">
+              <thead class="text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-white/10 bg-canvas-card">
                 <tr>
                   <th class="py-3 px-4">Mã Đơn</th>
                   <th class="py-3 px-4">Khách Hàng</th>
@@ -218,7 +218,7 @@ interface DashboardStats {
               <tbody class="divide-y divide-white/5 text-slate-300">
                 @for (order of stats()?.recentOrders; track order.orderId) {
                   <tr class="hover:bg-white/5 transition">
-                    <td class="py-3.5 px-4 font-mono font-bold text-neon-cyan">
+                    <td class="py-3.5 px-4 font-mono font-bold text-brand-cyan">
                       {{ order.orderCode }}
                     </td>
                     <td class="py-3.5 px-4 font-bold text-white">
@@ -230,15 +230,15 @@ interface DashboardStats {
                     <td class="py-3.5 px-4 text-center font-bold">
                       {{ order.ticketCount }} vé
                     </td>
-                    <td class="py-3.5 px-4 text-right font-mono font-black text-neon-emerald">
+                    <td class="py-3.5 px-4 text-right font-mono font-black text-brand-emerald">
                       {{ order.totalAmount | number:'1.0-0' }} ₫
                     </td>
                     <td class="py-3.5 px-4 text-center">
                       <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
                         [ngClass]="{
-                          'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40': order.paymentStatus === 'Paid',
-                          'bg-amber-500/20 text-amber-400 border border-amber-500/40': order.paymentStatus === 'Pending',
-                          'bg-rose-500/20 text-rose-400 border border-rose-500/40': order.paymentStatus === 'Failed'
+                          'bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40': order.paymentStatus === 'Paid',
+                          'bg-brand-amber/20 text-brand-amber border border-brand-amber/40': order.paymentStatus === 'Pending',
+                          'bg-brand-coral/20 text-brand-coral border border-brand-coral/40': order.paymentStatus === 'Failed'
                         }">
                         {{ order.paymentStatus }}
                       </span>

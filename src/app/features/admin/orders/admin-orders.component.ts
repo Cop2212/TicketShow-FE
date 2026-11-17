@@ -30,7 +30,7 @@ export interface AdminOrderItem {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30">
               💳 QUẢN LÝ GIAO DỊCH & DOANH THU
             </span>
             <span class="text-xs text-slate-400">• {{ orders().length }} đơn hàng</span>
@@ -54,7 +54,7 @@ export interface AdminOrderItem {
           <span class="text-[10px] text-slate-500">Đã thanh toán thành công</span>
         </div>
         <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-          <span class="text-[11px] text-purple-400 font-semibold uppercase">Vé Đã Bán Ra</span>
+          <span class="text-[11px] text-brand-cyan font-semibold uppercase">Vé Đã Bán Ra</span>
           <p class="text-xl sm:text-2xl font-extrabold text-white mt-1">{{ totalPaidTickets() | number }}</p>
           <span class="text-[10px] text-slate-500">Vé E-Ticket hợp lệ</span>
         </div>
@@ -76,14 +76,14 @@ export interface AdminOrderItem {
           <span class="text-slate-500 text-sm">🔍</span>
           <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()"
             placeholder="Tìm theo mã đơn ORD, tên khách, email..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan" />
         </div>
 
         <!-- Status Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button (click)="selectedStatus.set(null); applyFilter()"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition"
-            [ngClass]="selectedStatus() === null ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'">
+            [ngClass]="selectedStatus() === null ? 'bg-brand-cyan text-canvas font-bold' : 'bg-slate-800 text-slate-400 hover:text-white'">
             Tất cả
           </button>
           <button (click)="selectedStatus.set('Paid'); applyFilter()"
@@ -142,7 +142,7 @@ export interface AdminOrderItem {
                       <span class="font-mono font-bold text-white text-xs">{{ o.orderCode }}</span>
                       <p class="text-[10px] text-slate-500 mt-0.5">{{ o.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
                       @if (o.transactionId) {
-                        <p class="text-[9px] font-mono text-purple-400 truncate max-w-[130px]">{{ o.transactionId }}</p>
+                        <p class="text-[9px] font-mono text-brand-cyan truncate max-w-[130px]">{{ o.transactionId }}</p>
                       }
                     </td>
 
@@ -160,7 +160,7 @@ export interface AdminOrderItem {
                       <p class="font-semibold text-white line-clamp-1 max-w-[180px]">{{ o.eventTitle || 'Sự kiện TicketShow' }}</p>
                       <div class="flex flex-wrap gap-1 mt-1">
                         @for (seat of o.seats; track seat) {
-                          <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-950 text-purple-300 border border-slate-800">
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-950 text-brand-cyan border border-slate-800">
                             {{ seat }}
                           </span>
                         }

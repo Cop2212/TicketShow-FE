@@ -33,7 +33,7 @@ export interface VenueBookingItem {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30">
               📅 ĐIỀU PHỐI & THUÊ MẶT BẰNG
             </span>
             <span class="text-xs text-slate-400">• {{ bookings().length }} đơn đặt lịch</span>
@@ -55,14 +55,14 @@ export interface VenueBookingItem {
           <span class="text-slate-500 text-sm">🔍</span>
           <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()"
             placeholder="Tìm theo mã đơn VBK, tên địa điểm, ban tổ chức..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan" />
         </div>
 
         <!-- Status Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button (click)="selectedStatus.set(null); applyFilter()"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition"
-            [ngClass]="selectedStatus() === null ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'">
+            [ngClass]="selectedStatus() === null ? 'bg-brand-cyan text-canvas font-bold' : 'bg-slate-800 text-slate-400 hover:text-white'">
             Tất cả
           </button>
           <button (click)="selectedStatus.set(1); applyFilter()"
@@ -120,7 +120,7 @@ export interface VenueBookingItem {
                     <td class="py-3.5 px-4">
                       <span class="font-mono font-bold text-white text-xs">{{ b.bookingCode }}</span>
                       @if (b.eventTitle) {
-                        <p class="text-[11px] font-semibold text-purple-300 line-clamp-1 mt-0.5">Show: {{ b.eventTitle }}</p>
+                        <p class="text-[11px] font-semibold text-brand-cyan line-clamp-1 mt-0.5">Show: {{ b.eventTitle }}</p>
                       } @else {
                         <p class="text-[10px] text-slate-500 mt-0.5">Chưa liên kết show</p>
                       }
@@ -151,7 +151,7 @@ export interface VenueBookingItem {
 
                     <!-- Price Quote -->
                     <td class="py-3.5 px-4 whitespace-nowrap">
-                      <p class="font-extrabold text-purple-300 text-xs">{{ b.priceQuote | number }} VNĐ</p>
+                      <p class="font-extrabold text-brand-cyan text-xs">{{ b.priceQuote | number }} VNĐ</p>
                     </td>
 
                     <!-- Status -->

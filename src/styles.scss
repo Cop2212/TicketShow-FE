@@ -2,156 +2,136 @@
 @tailwind components;
 @tailwind utilities;
 
-// ==========================================
-// 1. GLOBAL OBSIDIAN BASE & AMBIENT AURORA
-// ==========================================
+/* ==========================================================================
+   HIGH-PERFORMANCE DARK CANVAS ENGINE (60 FPS OPTIMIZED)
+   Primary Colors: Electric Cyan (#00f0ff) & Hyper Cobalt (#0284c7)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+}
+
 html, body {
-  height: 100%;
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #06080f;
-  background-image: 
-    radial-gradient(at 10% 12%, rgba(124, 58, 237, 0.16) 0px, transparent 45%),
-    radial-gradient(at 88% 18%, rgba(236, 72, 153, 0.12) 0px, transparent 45%),
-    radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.10) 0px, transparent 55%),
-    radial-gradient(at 80% 90%, rgba(99, 102, 241, 0.10) 0px, transparent 50%);
-  background-attachment: fixed;
-  color: #f8fafc;
+  padding: 0;
+  background-color: #070a12;
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
 }
 
-// Background micro grid pattern for depth
-.bg-grid-pattern {
-  background-size: 32px 32px;
+/* Subtle, single-layer ambient background (NO fixed attachment to prevent scroll repaints) */
+body {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    radial-gradient(at 0% 0%, rgba(0, 240, 255, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(2, 132, 199, 0.07) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+  background-repeat: no-repeat;
+  min-height: 100vh;
 }
 
-// Custom Smooth Scrollbars
+/* Lightweight custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #06080f;
+  background: #070a12;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #18243b;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7c3aed;
+  background: #0284c7;
 }
 
-// ==========================================
-// 2. COMPONENT UTILITIES (BUTTONS & SURFACES)
-// ==========================================
 @layer components {
-  /* Primary Action Button with Gradient & Radiant Glow */
+  /* Primary Action Button: Electric Cyan & Hyper Cobalt */
   .btn-primary-glow {
-    @apply relative inline-flex items-center justify-center font-bold text-white transition-all duration-200 select-none overflow-hidden rounded-2xl;
-    background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
-    box-shadow: 0 4px 20px -3px rgba(139, 92, 246, 0.45);
-
-    &:hover {
-      background: linear-gradient(135deg, #9061f9 0%, #6d70f7 100%);
-      box-shadow: 0 6px 28px -2px rgba(139, 92, 246, 0.65);
-      transform: translateY(-1px);
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      transform: none;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
+    background: linear-gradient(135deg, #00f0ff 0%, #0284c7 100%);
+    color: #070a12;
+    font-weight: 800;
+    box-shadow: 0 4px 18px rgba(0, 240, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: all 0.15s ease-out;
+    transform: translateZ(0);
+    will-change: transform, box-shadow;
+  }
+  .btn-primary-glow:hover:not(:disabled) {
+    box-shadow: 0 6px 24px rgba(0, 240, 255, 0.55);
+    transform: translateY(-1px) translateZ(0);
+    filter: brightness(1.06);
+  }
+  .btn-primary-glow:active:not(:disabled) {
+    transform: translateY(1px) translateZ(0);
+  }
+  .btn-primary-glow:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
   }
 
-  /* Frosted Glass Button */
+  /* Secondary Glass Button */
   .btn-glass {
-    @apply inline-flex items-center justify-center font-semibold text-slate-300 transition-all duration-200 select-none rounded-2xl;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(12px);
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    background: rgba(17, 27, 46, 0.7);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.15s ease-out;
+    transform: translateZ(0);
+  }
+  .btn-glass:hover:not(:disabled) {
+    background: rgba(24, 36, 59, 0.9);
+    color: #00f0ff;
+    border-color: rgba(0, 240, 255, 0.35);
+    transform: translateY(-1px) translateZ(0);
   }
 
-  /* Danger / Warning Button */
+  /* Danger / Cancel Glow Button */
   .btn-danger-glow {
-    @apply inline-flex items-center justify-center font-bold text-rose-300 transition-all duration-200 select-none rounded-2xl;
-    background: rgba(244, 63, 94, 0.12);
-    border: 1px solid rgba(244, 63, 94, 0.35);
-
-    &:hover {
-      background: #e11d48;
-      color: #ffffff;
-      box-shadow: 0 4px 20px -3px rgba(225, 29, 72, 0.55);
-      transform: translateY(-1px);
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
+    background: rgba(255, 51, 102, 0.12);
+    color: #ff6b8b;
+    border: 1px solid rgba(255, 51, 102, 0.3);
+    transition: all 0.15s ease-out;
+    transform: translateZ(0);
+  }
+  .btn-danger-glow:hover:not(:disabled) {
+    background: rgba(255, 51, 102, 0.22);
+    color: #ffffff;
+    border-color: rgba(255, 51, 102, 0.6);
+    box-shadow: 0 4px 18px rgba(255, 51, 102, 0.3);
+    transform: translateY(-1px) translateZ(0);
   }
 
-  /* Obsidian Glass Panel (Chính cho modal, header, panel lớn) */
+  /* High-Performance Surface Panels (Zero GPU blur lag) */
   .glass-panel {
-    background: rgba(11, 17, 32, 0.82);
-    backdrop-filter: blur(20px);
+    background: rgba(12, 19, 34, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.65);
   }
 
-  /* Obsidian Glass Card (Thẻ sự kiện, thẻ con) */
   .glass-card {
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &:hover {
-      background: rgba(19, 29, 51, 0.8);
-      border-color: rgba(139, 92, 246, 0.3);
-      box-shadow: 0 12px 30px -8px rgba(139, 92, 246, 0.18);
-      transform: translateY(-2px);
-    }
+    background: rgba(12, 19, 34, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.18s ease-out, box-shadow 0.18s ease-out;
+  }
+  .glass-card:hover {
+    border-color: rgba(0, 240, 255, 0.25);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
   }
 
-  /* High-Tech Input with Glow Focus */
+  /* Sleek High-Contrast Input */
   .input-glow {
-    @apply w-full px-4 py-3 text-sm text-white transition-all duration-200 outline-none rounded-xl;
-    background: rgba(6, 8, 15, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-
-    &::placeholder {
-      color: #64748b;
-    }
-
-    &:focus {
-      border-color: #8b5cf6;
-      background: rgba(11, 17, 32, 0.95);
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
-    }
+    background: #090e1a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    transition: all 0.15s ease-out;
+  }
+  .input-glow:focus {
+    outline: none;
+    border-color: #00f0ff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
   }
 }

@@ -74,7 +74,7 @@ interface MenuItem {
                         <span class="text-base">{{ menu.icon }}</span>
                         <span>{{ menu.title }}</span>
                       </td>
-                      <td class="py-3 px-4 font-mono text-purple-300">
+                      <td class="py-3 px-4 font-mono text-brand-cyan">
                         {{ menu.routePath }}
                       </td>
                       <td class="py-3 px-4 font-mono text-[11px] text-slate-400">
@@ -88,7 +88,7 @@ interface MenuItem {
                       </td>
                       <td class="py-3 px-4 text-right">
                         <button (click)="onEditMenu(menu)"
-                          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white transition font-semibold text-[11px] border border-slate-700">
+                          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-brand-cyan hover:text-white transition font-semibold text-[11px] border border-slate-700">
                           ✏️ Sửa
                         </button>
                       </td>
@@ -108,7 +108,7 @@ interface MenuItem {
               <span>{{ editingMenuId ? 'Cập Nhật Mục Menu' : 'Thêm Mục Menu Mới' }}</span>
             </h3>
             @if (editingMenuId) {
-              <button (click)="resetForm()" class="text-xs text-purple-400 hover:text-purple-300 transition">
+              <button (click)="resetForm()" class="text-xs text-brand-cyan hover:text-brand-cyan transition">
                 + Tạo mới
               </button>
             }
@@ -118,19 +118,19 @@ interface MenuItem {
             <div>
               <label class="block text-slate-300 font-semibold mb-1">Tên Menu hiển thị *</label>
               <input type="text" formControlName="title" placeholder="VD: Báo cáo Doanh thu"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-purple-500" />
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-brand-cyan" />
             </div>
 
             <div class="grid grid-cols-3 gap-3">
               <div class="col-span-2">
                 <label class="block text-slate-300 font-semibold mb-1">Đường dẫn Route *</label>
                 <input type="text" formControlName="routePath" placeholder="VD: /admin/reports"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-brand-cyan" />
               </div>
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Biểu tượng (Icon)</label>
                 <input type="text" formControlName="icon" placeholder="VD: 📊, 🎟️"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-center text-sm focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-center text-sm focus:outline-none focus:border-brand-cyan" />
               </div>
             </div>
 
@@ -138,26 +138,26 @@ interface MenuItem {
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Thứ tự sắp xếp</label>
                 <input type="number" formControlName="sortOrder"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-brand-cyan" />
               </div>
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Mã quyền bảo vệ</label>
                 <input type="text" formControlName="permissionCode" placeholder="VD: events.view"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-brand-cyan" />
               </div>
             </div>
 
             <div class="pt-1">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" formControlName="isActive"
-                  class="w-4 h-4 rounded text-purple-600 bg-slate-950 border-slate-700 focus:ring-purple-500" />
+                  class="w-4 h-4 rounded text-cyan-600 bg-slate-950 border-slate-700 focus:ring-brand-cyan" />
                 <span class="text-slate-300 font-semibold">Kích hoạt hiển thị mục menu này</span>
               </label>
             </div>
 
             <div class="flex items-center gap-3 pt-2">
               <button type="submit" [disabled]="menuForm.invalid || saving()"
-                class="flex-1 py-3 px-4 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-purple-600/30">
+                class="flex-1 py-3 px-4 bg-brand-cyan hover:bg-cyan-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-glow-cyan">
                 {{ saving() ? 'Đang lưu...' : (editingMenuId ? 'Lưu Thay Đổi' : '+ Thêm Menu') }}
               </button>
               @if (editingMenuId) {

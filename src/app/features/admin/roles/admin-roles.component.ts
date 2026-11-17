@@ -67,14 +67,14 @@ interface MenuItem {
               @for (role of roles(); track role.id) {
                 <div (click)="selectRole(role)"
                   class="p-4 rounded-2xl border transition cursor-pointer"
-                  [ngClass]="selectedRole()?.id === role.id ? 'bg-purple-600/20 border-purple-500 shadow-lg shadow-purple-600/10' : 'bg-slate-950 border-slate-800 hover:border-slate-700'">
+                  [ngClass]="selectedRole()?.id === role.id ? 'bg-brand-cyan/20 border-brand-cyan shadow-lg shadow-cyan-600/10' : 'bg-slate-950 border-slate-800 hover:border-slate-700'">
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-xs font-extrabold text-white">{{ role.name }}</span>
                     @if (role.isSystem) {
                       <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">HỆ THỐNG</span>
                     }
                   </div>
-                  <div class="text-[11px] text-purple-400 font-mono">{{ role.code }}</div>
+                  <div class="text-[11px] text-brand-cyan font-mono">{{ role.code }}</div>
                   <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">{{ role.description || 'Chưa có mô tả' }}</p>
                   <div class="flex items-center gap-3 mt-3 pt-2 border-t border-slate-800/80 text-[10px] text-slate-500">
                     <span>👥 {{ role.userCount }} tài khoản</span>
@@ -97,21 +97,21 @@ interface MenuItem {
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Mã vai trò (Code) *</label>
                 <input type="text" formControlName="code" placeholder="VD: AUDITOR, SUPPORT..."
-                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono uppercase focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono uppercase focus:outline-none focus:border-brand-cyan" />
               </div>
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Tên hiển thị *</label>
                 <input type="text" formControlName="name" placeholder="VD: Kiểm toán viên tài chính"
-                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-purple-500" />
+                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-brand-cyan" />
               </div>
               <div>
                 <label class="block text-slate-300 font-semibold mb-1">Mô tả nhiệm vụ</label>
                 <textarea rows="2" formControlName="description" placeholder="Ghi chú trách nhiệm vai trò..."
-                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-purple-500"></textarea>
+                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-brand-cyan"></textarea>
               </div>
 
               <button type="submit" [disabled]="roleForm.invalid || creatingRole()"
-                class="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-purple-600/30">
+                class="w-full py-2.5 px-4 bg-brand-cyan hover:bg-cyan-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-glow-cyan">
                 {{ creatingRole() ? 'Đang tạo...' : '+ Thêm Vai trò' }}
               </button>
             </form>
@@ -128,7 +128,7 @@ interface MenuItem {
                   <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-400">Đang cấu hình:</span>
                     <h3 class="text-lg font-extrabold text-white">{{ selectedRole()?.name }}</h3>
-                    <span class="text-xs text-purple-400 font-mono">({{ selectedRole()?.code }})</span>
+                    <span class="text-xs text-brand-cyan font-mono">({{ selectedRole()?.code }})</span>
                   </div>
                   <p class="text-xs text-slate-400 mt-0.5">{{ selectedRole()?.description }}</p>
                 </div>
@@ -137,12 +137,12 @@ interface MenuItem {
                 <div class="flex p-1 bg-slate-950 rounded-xl border border-slate-800">
                   <button (click)="activeTab = 'permissions'"
                     class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition"
-                    [ngClass]="activeTab === 'permissions' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'">
+                    [ngClass]="activeTab === 'permissions' ? 'bg-brand-cyan text-canvas font-bold' : 'text-slate-400 hover:text-white'">
                     🔑 Ma trận Quyền
                   </button>
                   <button (click)="activeTab = 'menus'"
                     class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition"
-                    [ngClass]="activeTab === 'menus' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'">
+                    [ngClass]="activeTab === 'menus' ? 'bg-brand-cyan text-canvas font-bold' : 'text-slate-400 hover:text-white'">
                     📑 Phân quyền Menu
                   </button>
                 </div>
@@ -166,7 +166,7 @@ interface MenuItem {
                     @for (mod of modulePermissions(); track mod.module) {
                       <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800/80 space-y-3">
                         <div class="flex items-center justify-between pb-2 border-b border-slate-900">
-                          <span class="text-xs font-extrabold text-purple-300 uppercase tracking-wider">
+                          <span class="text-xs font-extrabold text-brand-cyan uppercase tracking-wider">
                             Phân hệ {{ mod.module }}
                           </span>
                           <button (click)="toggleAllInModule(mod)" class="text-[11px] text-slate-400 hover:text-white transition">
@@ -178,7 +178,7 @@ interface MenuItem {
                           @for (p of mod.permissions; track p.id) {
                             <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/60 hover:border-slate-700 cursor-pointer transition">
                               <input type="checkbox" [checked]="isPermissionAssigned(p.id)" (change)="togglePermission(p.id)"
-                                class="mt-0.5 w-4 h-4 rounded text-purple-600 bg-slate-950 border-slate-700 focus:ring-purple-500" />
+                                class="mt-0.5 w-4 h-4 rounded text-cyan-600 bg-slate-950 border-slate-700 focus:ring-brand-cyan" />
                               <div class="flex-1">
                                 <p class="text-xs font-bold text-white">{{ p.name }}</p>
                                 <p class="text-[10px] text-slate-500 font-mono">{{ p.code }}</p>
@@ -207,9 +207,9 @@ interface MenuItem {
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     @for (menu of allMenus(); track menu.id) {
-                      <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 hover:border-purple-500/50 cursor-pointer transition">
+                      <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 hover:border-brand-cyan/50 cursor-pointer transition">
                         <input type="checkbox" [checked]="isMenuAssigned(menu.id)" (change)="toggleMenu(menu.id)"
-                          class="w-4 h-4 rounded text-purple-600 bg-slate-900 border-slate-700 focus:ring-purple-500" />
+                          class="w-4 h-4 rounded text-cyan-600 bg-slate-900 border-slate-700 focus:ring-brand-cyan" />
                         <span class="text-lg">{{ menu.icon }}</span>
                         <div class="flex-1">
                           <p class="text-xs font-bold text-white">{{ menu.title }}</p>

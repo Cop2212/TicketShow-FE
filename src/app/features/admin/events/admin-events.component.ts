@@ -43,7 +43,7 @@ export interface AdminEventItem {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30">
               🎪 HỆ THỐNG PHÂN PHỐI VÉ
             </span>
             <span class="text-xs text-slate-400">• Tổng cộng {{ events().length }} sự kiện</span>
@@ -59,7 +59,7 @@ export interface AdminEventItem {
             <span>{{ loading() ? 'Đang tải...' : 'Làm mới' }}</span>
           </button>
           <a routerLink="/admin/events/create"
-            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30 flex items-center gap-2">
+            class="px-4 py-2 rounded-xl bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold text-xs font-bold transition shadow-lg shadow-glow-cyan flex items-center gap-2">
             <span>➕</span>
             <span>Tạo Show Mới</span>
           </a>
@@ -72,14 +72,14 @@ export interface AdminEventItem {
           <span class="text-slate-500 text-sm">🔍</span>
           <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()"
             placeholder="Tìm theo tên show diễn, địa điểm..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan" />
         </div>
 
         <!-- Status Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button (click)="selectStatus(null)"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition"
-            [ngClass]="selectedStatus() === null ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'">
+            [ngClass]="selectedStatus() === null ? 'bg-brand-cyan text-canvas font-bold' : 'bg-slate-800 text-slate-400 hover:text-white'">
             Tất cả
           </button>
           <button (click)="selectStatus(2)"
@@ -143,8 +143,8 @@ export interface AdminEventItem {
                         <img [src]="ev.bannerUrl || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200'"
                              alt="Banner" class="w-14 h-10 object-cover rounded-lg shrink-0 border border-slate-800" />
                         <div>
-                          <p class="font-bold text-white text-xs hover:text-purple-300 transition line-clamp-1">{{ ev.title }}</p>
-                          <span class="text-[10px] font-mono text-purple-400">/{{ ev.slug }}</span>
+                          <p class="font-bold text-white text-xs hover:text-brand-cyan transition line-clamp-1">{{ ev.title }}</p>
+                          <span class="text-[10px] font-mono text-brand-cyan">/{{ ev.slug }}</span>
                           <p class="text-[10px] text-slate-500">BTC: {{ ev.organizerName || 'Ban tổ chức' }}</p>
                         </div>
                       </div>
@@ -232,7 +232,7 @@ export interface AdminEventItem {
                         <!-- Draft: Submit for Approval -->
                         @if (ev.status === 1) {
                           <button (click)="submitForApproval(ev)" [disabled]="actionLoading()"
-                            class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] transition">
+                            class="px-2.5 py-1 rounded-lg bg-brand-cyan hover:bg-cyan-400 text-canvas font-bold font-bold text-[11px] transition">
                             📤 Gửi duyệt
                           </button>
                         }

@@ -48,26 +48,24 @@ interface ReservationResult {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
       @if (loading()) {
         <div class="py-32 flex flex-col items-center justify-center space-y-4">
-          <div class="w-12 h-12 rounded-full border-4 border-neon-cyan/20 border-t-neon-cyan animate-spin"></div>
+          <div class="w-10 h-10 rounded-full border-4 border-brand-cyan/20 border-t-brand-cyan animate-spin"></div>
           <span class="text-xs text-slate-400 font-mono tracking-widest uppercase">Đang tải thông tin sự kiện...</span>
         </div>
       } @else if (event()) {
         <!-- Cinematic Hero Banner Card -->
-        <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-obsidian-surface shadow-2xl">
+        <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-canvas-card shadow-2xl">
           <div class="h-72 sm:h-96 w-full relative">
             <img [src]="event()?.bannerUrl || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200'"
-                 class="w-full h-full object-cover brightness-90 filter contrast-105" alt="Banner" />
-            <!-- Multi-layered mesh gradient overlays -->
-            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-base via-obsidian-base/60 to-transparent"></div>
-            <div class="absolute inset-0 bg-radial-at-t from-neon-violet/15 via-transparent to-transparent"></div>
+                 class="w-full h-full object-cover filter contrast-105" alt="Banner" />
+            <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/60 to-transparent"></div>
 
             <div class="absolute bottom-6 left-6 right-6 space-y-3 z-10">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40 shadow-glow-emerald">
+                  <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse"></span>
                   ĐANG MỞ BÁN VÉ CHÍNH THỨC
                 </span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-300 bg-obsidian-surface/80 border border-white/10 backdrop-blur-md">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-300 bg-canvas-card/90 border border-white/10">
                   Chống bán khống (Redis Atomic)
                 </span>
               </div>
@@ -76,11 +74,11 @@ interface ReservationResult {
               </h1>
               <div class="flex flex-wrap items-center gap-6 text-xs sm:text-sm text-slate-300 font-medium pt-1">
                 <span class="flex items-center gap-2">
-                  <span class="text-neon-cyan">📍</span>
+                  <span class="text-brand-cyan">📍</span>
                   <span>{{ event()?.venueName }}</span>
                 </span>
                 <span class="flex items-center gap-2">
-                  <span class="text-neon-violet">📅</span>
+                  <span class="text-brand-blue">📅</span>
                   <span>{{ event()?.startTime | date:'HH:mm • EEEE, dd/MM/yyyy' }}</span>
                 </span>
                 @if (event()?.venueAddress) {
@@ -101,60 +99,60 @@ interface ReservationResult {
             @if (event()?.ticketingMode === 3) {
               <div class="flex items-center gap-2 p-1.5 glass-panel rounded-2xl border border-white/10">
                 <button type="button" (click)="activeHybridTab.set('standing')"
-                  class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2"
-                  [ngClass]="activeHybridTab() === 'standing' ? 'bg-gradient-to-r from-neon-violet to-neon-cyan text-white shadow-lg shadow-neon-violet/30 border border-white/20' : 'text-slate-400 hover:text-white hover:bg-white/5'">
+                  class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-150 flex items-center justify-center gap-2"
+                  [ngClass]="activeHybridTab() === 'standing' ? 'bg-gradient-to-r from-brand-cyan to-brand-blue text-canvas shadow-glow-cyan font-black' : 'text-slate-400 hover:text-white hover:bg-white/5'">
                   <span>🟢</span>
                   <span>1. Khu Sân Cỏ Fanzone (Vé đứng)</span>
                 </button>
                 <button type="button" (click)="activeHybridTab.set('seated')"
-                  class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2"
-                  [ngClass]="activeHybridTab() === 'seated' ? 'bg-gradient-to-r from-neon-violet to-neon-cyan text-white shadow-lg shadow-neon-violet/30 border border-white/20' : 'text-slate-400 hover:text-white hover:bg-white/5'">
-                  <span>🟣</span>
+                  class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-150 flex items-center justify-center gap-2"
+                  [ngClass]="activeHybridTab() === 'seated' ? 'bg-gradient-to-r from-brand-cyan to-brand-blue text-canvas shadow-glow-cyan font-black' : 'text-slate-400 hover:text-white hover:bg-white/5'">
+                  <span>🔵</span>
                   <span>2. Khán Đài Khách Ngồi (Ghế 2D)</span>
                 </button>
               </div>
             }
 
-            <!-- 1. Standing Tiers Panel: ONLY if StandingOnly (mode 2) OR (Hybrid mode 3 AND activeHybridTab is standing) -->
+            <!-- 1. Standing Tiers Panel -->
             @if (event()?.ticketingMode === 2 || (event()?.ticketingMode === 3 && activeHybridTab() === 'standing')) {
-              <div class="glass-panel border border-white/10 rounded-3xl p-6 space-y-5 shadow-2xl relative overflow-hidden">
+              <div class="glass-panel rounded-3xl p-6 space-y-5 shadow-2xl relative overflow-hidden">
                 <div class="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
                     <h3 class="text-sm font-black text-white flex items-center gap-2 tracking-wide uppercase">
-                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald shadow-glow-emerald"></span>
                       <span>{{ event()?.ticketingMode === 3 ? 'Khu Sân Cỏ Fanzone (Vé Đứng Tự Do)' : 'Phân khu Vé Đứng Tự Do (General Admission)' }}</span>
                     </h3>
                     <p class="text-[11px] text-slate-400 mt-0.5">Chọn số lượng vé trực tiếp theo phân khu (không gắn số ghế cố định)</p>
                   </div>
-                  <span class="text-[11px] text-neon-cyan font-bold px-3 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30">
+                  <span class="text-[11px] text-brand-cyan font-bold px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/30">
                     Tối đa 10 vé
                   </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   @for (tier of event()?.ticketTiers; track tier.id) {
-                    <div class="p-4 bg-obsidian-surface/80 border rounded-2xl flex items-center justify-between gap-3 transition duration-200 hover:border-neon-violet/60 hover:shadow-lg hover:shadow-neon-violet/10 backdrop-blur-md"
+                    <div class="p-4 bg-canvas-card border rounded-2xl flex items-center justify-between gap-3 transition duration-150 hover:border-brand-cyan/50"
                       [style.borderColor]="tier.colorHex + '55'">
                       <div>
                         <div class="flex items-center gap-2">
                           <span class="w-3 h-3 rounded-full shadow-sm" [style.backgroundColor]="tier.colorHex"></span>
                           <span class="font-extrabold text-xs text-white">{{ tier.name }}</span>
                         </div>
-                        <p class="text-xs font-black text-neon-cyan mt-1">{{ tier.price | number:'1.0-0' }} ₫</p>
+                        <p class="text-xs font-black text-brand-cyan mt-1">{{ tier.price | number:'1.0-0' }} ₫</p>
                         <span class="text-[10px] text-slate-400">Còn {{ tier.totalQuantity - tier.soldQuantity }} vé khả dụng</span>
                       </div>
 
                       <!-- Stepper with glow buttons -->
                       <div class="flex items-center gap-2">
                         <button type="button" (click)="updateStandingCount(tier.id, -1)"
-                          class="w-8 h-8 rounded-xl bg-obsidian-card hover:bg-white/10 text-white font-black text-sm flex items-center justify-center transition border border-white/10 active:scale-95">
+                          class="w-8 h-8 rounded-xl bg-canvas-surface hover:bg-white/10 text-white font-black text-sm flex items-center justify-center transition border border-white/10 active:scale-95">
                           -
                         </button>
                         <span class="w-7 text-center font-black text-white text-sm font-mono">
                           {{ standingCounts()[tier.id] || 0 }}
                         </span>
                         <button type="button" (click)="updateStandingCount(tier.id, 1)"
-                          class="w-8 h-8 rounded-xl bg-gradient-to-r from-neon-violet to-neon-pink hover:opacity-90 text-white font-black text-sm flex items-center justify-center transition shadow-md shadow-neon-violet/30 active:scale-95">
+                          class="w-8 h-8 rounded-xl bg-brand-cyan text-canvas hover:bg-brand-cyan/80 font-black text-sm flex items-center justify-center transition shadow-glow-cyan active:scale-95">
                           +
                         </button>
                       </div>
@@ -164,7 +162,7 @@ interface ReservationResult {
               </div>
             }
 
-            <!-- 2. Seated Map Panel: ONLY if SeatedOnly (mode 1 or default) OR (Hybrid mode 3 AND activeHybridTab is seated) -->
+            <!-- 2. Seated Map Panel -->
             @if (event()?.ticketingMode !== 2 && (event()?.ticketingMode !== 3 || activeHybridTab() === 'seated')) {
               <app-seat-map
                 [seats]="event()!.seats"
@@ -175,13 +173,13 @@ interface ReservationResult {
 
           <!-- Selection & Checkout Card (Col 3) -->
           <div class="space-y-6">
-            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-5 sticky top-24 shadow-2xl backdrop-blur-2xl">
+            <div class="glass-card rounded-3xl p-6 space-y-5 sticky top-24 shadow-2xl">
               <div class="flex items-center justify-between pb-4 border-b border-white/10">
                 <h3 class="text-sm font-black text-white tracking-wide uppercase flex items-center gap-2">
-                  <span class="text-neon-violet">🎟️</span>
+                  <span class="text-brand-cyan">🎟️</span>
                   Tóm Tắt Đơn Đặt Vé
                 </h3>
-                <span class="text-[11px] font-mono text-neon-cyan font-bold">
+                <span class="text-[11px] font-mono text-brand-cyan font-bold">
                   {{ totalTicketsCount() }} vé
                 </span>
               </div>
@@ -196,14 +194,14 @@ interface ReservationResult {
                 </div>
               } @else {
                 <!-- Selected items list -->
-                <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
+                <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                   <!-- Seated seats -->
                   @for (seat of selectedSeats(); track seat.id) {
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian-surface/80 border border-white/10 text-xs hover:border-neon-violet/40 transition">
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-canvas-card border border-white/10 text-xs hover:border-brand-cyan/40 transition">
                       <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
                         <span class="font-bold text-white">Ghế {{ seat.rowName }}{{ seat.seatNumber }}</span>
-                        <span class="text-[10px] text-neon-violet font-semibold">({{ seat.tierName }})</span>
+                        <span class="text-[10px] text-brand-blue font-semibold">({{ seat.tierName }})</span>
                       </div>
                       <span class="font-mono font-black text-slate-200">{{ seat.price | number:'1.0-0' }} ₫</span>
                     </div>
@@ -211,12 +209,12 @@ interface ReservationResult {
 
                   <!-- Standing tickets -->
                   @for (entry of getSelectedStandingList(); track entry.tierId) {
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian-surface/80 border border-neon-cyan/30 text-xs">
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-canvas-card border border-brand-cyan/30 text-xs">
                       <div>
-                        <span class="font-bold text-neon-cyan">{{ entry.tierName }}</span>
-                        <span class="text-[10px] text-emerald-400 ml-1.5 font-semibold">(x{{ entry.quantity }} vé đứng)</span>
+                        <span class="font-bold text-brand-cyan">{{ entry.tierName }}</span>
+                        <span class="text-[10px] text-brand-emerald ml-1.5 font-semibold">(x{{ entry.quantity }} vé đứng)</span>
                       </div>
-                      <span class="font-mono font-black text-emerald-400">{{ (entry.price * entry.quantity) | number:'1.0-0' }} ₫</span>
+                      <span class="font-mono font-black text-brand-emerald">{{ (entry.price * entry.quantity) | number:'1.0-0' }} ₫</span>
                     </div>
                   }
                 </div>
@@ -229,7 +227,7 @@ interface ReservationResult {
                   </div>
                   <div class="flex justify-between items-baseline text-sm font-bold text-white pt-2 border-t border-white/10">
                     <span>Tổng thanh toán:</span>
-                    <span class="text-2xl text-neon-emerald font-black tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+                    <span class="text-2xl text-brand-emerald font-black tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
                       {{ totalPrice() | number:'1.0-0' }} ₫
                     </span>
                   </div>
