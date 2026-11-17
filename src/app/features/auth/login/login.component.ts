@@ -9,49 +9,63 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div class="max-w-md w-full space-y-8 bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+    <div class="min-h-[80vh] flex items-center justify-center px-4 py-12 animate-fade-in relative">
+      <!-- Ambient Backlight -->
+      <div class="absolute w-96 h-96 bg-neon-violet/15 rounded-full blur-3xl pointer-events-none -top-10"></div>
+
+      <div class="max-w-md w-full space-y-8 glass-card border border-white/15 p-8 sm:p-10 rounded-3xl shadow-2xl backdrop-blur-2xl relative z-10">
         <div class="text-center space-y-2">
-          <h2 class="text-3xl font-extrabold text-white">Đăng nhập</h2>
-          <p class="text-sm text-slate-400">Truy cập tài khoản TicketShow của bạn</p>
+          <div class="inline-flex p-3 rounded-2xl bg-gradient-to-tr from-neon-violet to-neon-pink shadow-lg shadow-neon-violet/30 text-2xl text-white mb-2">
+            🎟️
+          </div>
+          <h2 class="text-3xl font-black text-white tracking-tight">Đăng Nhập</h2>
+          <p class="text-xs text-slate-400">Truy cập tài khoản TicketShow của bạn</p>
         </div>
 
         @if (errorMessage()) {
-          <div class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-300 rounded-lg text-sm text-center">
+          <div class="p-3.5 bg-rose-500/15 border border-rose-500/40 text-rose-300 rounded-xl text-xs text-center font-semibold animate-shake">
             {{ errorMessage() }}
           </div>
         }
 
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
-            <input type="email" formControlName="email"
-              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition text-sm"
-              placeholder="name@example.com" />
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
+              placeholder="ten@example.com" />
             @if (form.get('email')?.touched && form.get('email')?.invalid) {
-              <p class="text-xs text-rose-400 mt-1">Vui lòng nhập email hợp lệ</p>
+              <p class="text-[10px] text-neon-rose mt-1 font-semibold">Vui lòng nhập địa chỉ email hợp lệ</p>
             }
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Mật khẩu</label>
-            <input type="password" formControlName="password"
-              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition text-sm"
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+            <input
+              type="password"
+              formControlName="password"
+              class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
               placeholder="••••••••" />
             @if (form.get('password')?.touched && form.get('password')?.invalid) {
-              <p class="text-xs text-rose-400 mt-1">Mật khẩu không được để trống</p>
+              <p class="text-[10px] text-neon-rose mt-1 font-semibold">Mật khẩu không được để trống</p>
             }
           </div>
 
-          <button type="submit" [disabled]="form.invalid || loading()"
-            class="w-full py-3 px-4 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white transition shadow-lg shadow-purple-600/30 text-sm">
-            {{ loading() ? 'Đang xác thực...' : 'Đăng nhập' }}
+          <button
+            type="submit"
+            [disabled]="form.invalid || loading()"
+            class="btn-primary-glow w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
+            <span>{{ loading() ? 'Đang xác thực...' : 'Đăng Nhập' }}</span>
           </button>
         </form>
 
-        <div class="text-center text-xs text-slate-400 pt-2">
+        <div class="text-center text-xs text-slate-400 pt-2 border-t border-white/10">
           Chưa có tài khoản?
-          <a routerLink="/auth/register" class="text-purple-400 hover:text-purple-300 font-medium">Đăng ký ngay</a>
+          <a routerLink="/auth/register" class="text-neon-cyan hover:text-white font-bold ml-1 transition">
+            Đăng ký ngay
+          </a>
         </div>
       </div>
     </div>

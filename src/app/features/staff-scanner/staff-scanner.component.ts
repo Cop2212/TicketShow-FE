@@ -36,150 +36,190 @@ interface CheckInStats {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <div class="max-w-4xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
       <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div class="flex items-center gap-2 mb-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <span>📷 CỔNG SOÁT VÉ E-TICKET REAL-TIME</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/30 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
+              <span>📷 CỔNG SOÁT VÉ E-TICKET HUD</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold"
-              [ngClass]="effectiveOnline() ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border"
+              [ngClass]="effectiveOnline() ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'">
               <span class="w-2 h-2 rounded-full" [ngClass]="effectiveOnline() ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'"></span>
               <span>{{ effectiveOnline() ? 'CHẾ ĐỘ ONLINE' : 'CHẾ ĐỘ NGOẠI TUYẾN (OFFLINE)' }}</span>
             </span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Soát vé E-Ticket tại cổng</h1>
-          <p class="text-xs text-slate-400">Kiểm tra chữ ký số HMAC & ngăn chặn gian lận vé quét trùng lặp</p>
+          <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">Soát Vé E-Ticket Tại Cổng</h1>
+          <p class="text-xs text-slate-400 mt-1">
+            Xác thực chữ ký số HMAC-SHA256 & Chống gian lận quét trùng vé theo thời gian thực
+          </p>
         </div>
 
-        <!-- Actions -->
-        <div class="flex flex-wrap items-center gap-3">
-          <button (click)="toggleForceOffline()"
-            class="px-3 py-2 text-xs font-semibold rounded-xl border transition flex items-center gap-1.5"
-            [ngClass]="forceOffline() ? 'bg-amber-600 text-white border-amber-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'">
-            <span>{{ forceOffline() ? '📡 Thoát giả lập Offline' : '🔌 Giả lập mất mạng' }}</span>
+        <!-- Actions Toolbar -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            (click)="toggleForceOffline()"
+            class="px-3.5 py-2 text-xs font-bold rounded-xl border transition flex items-center gap-1.5 active:scale-95"
+            [ngClass]="forceOffline() ? 'bg-amber-600 text-white border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.4)]' : 'glass-panel text-slate-300 border-white/10 hover:text-white hover:bg-white/10'">
+            <span>{{ forceOffline() ? '📡 Thoát Giả Lập' : '🔌 Giả Lập Mất Mạng' }}</span>
           </button>
 
-          <button (click)="syncOfflineManifest()" [disabled]="syncing()"
-            class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 transition flex items-center gap-2">
+          <button
+            type="button"
+            (click)="syncOfflineManifest()"
+            [disabled]="syncing()"
+            class="px-3.5 py-2 text-xs font-bold rounded-xl glass-panel text-neon-cyan border border-neon-cyan/30 hover:bg-neon-cyan/10 transition flex items-center gap-1.5 active:scale-95">
             <span>📥</span>
-            <span>{{ syncing() ? 'Đang tải...' : 'Tải vé Offline (' + offlineCount() + ')' }}</span>
+            <span>{{ syncing() ? 'Đang nạp...' : 'Nạp Offline (' + offlineCount() + ')' }}</span>
           </button>
 
           @if (pendingSyncCount() > 0) {
-            <button (click)="uploadOfflineQueue()" [disabled]="uploadingQueue()"
-              class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition flex items-center gap-2 animate-bounce">
+            <button
+              type="button"
+              (click)="uploadOfflineQueue()"
+              [disabled]="uploadingQueue()"
+              class="px-4 py-2 text-xs font-black rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/30 transition flex items-center gap-1.5 animate-bounce">
               <span>📤</span>
-              <span>{{ uploadingQueue() ? 'Đang tải lên...' : 'Đồng bộ ' + pendingSyncCount() + ' vé offline' }}</span>
+              <span>{{ uploadingQueue() ? 'Đang đồng bộ...' : 'Đồng bộ ' + pendingSyncCount() + ' vé offline' }}</span>
             </button>
           }
         </div>
       </div>
 
-      <!-- Live Stats Header -->
+      <!-- Live KPI Stats Grid -->
       @if (stats()) {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-center">
-            <span class="text-[11px] text-slate-400 font-semibold uppercase">Tổng vé bán ra</span>
-            <p class="text-2xl font-extrabold text-white mt-1">{{ stats()?.totalTickets }}</p>
+          <div class="glass-card border border-white/10 rounded-2xl p-4 text-center">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Tổng Vé Bán Ra</span>
+            <p class="text-2xl sm:text-3xl font-black text-white mt-1 font-mono">{{ stats()?.totalTickets }}</p>
           </div>
-          <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-center">
-            <span class="text-[11px] text-emerald-400 font-semibold uppercase">Đã qua cổng</span>
-            <p class="text-2xl font-extrabold text-emerald-400 mt-1">{{ stats()?.checkedInCount }}</p>
+          <div class="glass-card border border-emerald-500/30 rounded-2xl p-4 text-center shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+            <span class="text-[10px] font-black text-emerald-400 uppercase tracking-wider">Đã Qua Cổng</span>
+            <p class="text-2xl sm:text-3xl font-black text-neon-emerald mt-1 font-mono drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">
+              {{ stats()?.checkedInCount }}
+            </p>
           </div>
-          <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-center">
-            <span class="text-[11px] text-slate-400 font-semibold uppercase">Chưa check-in</span>
-            <p class="text-2xl font-extrabold text-slate-300 mt-1">{{ stats()?.remainingCount }}</p>
+          <div class="glass-card border border-white/10 rounded-2xl p-4 text-center">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Chưa Check-in</span>
+            <p class="text-2xl sm:text-3xl font-black text-slate-300 mt-1 font-mono">{{ stats()?.remainingCount }}</p>
           </div>
-          <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl text-center">
-            <span class="text-[11px] text-purple-400 font-semibold uppercase">Tỷ lệ Check-in</span>
-            <p class="text-2xl font-extrabold text-purple-400 mt-1">{{ stats()?.checkInRate }}%</p>
+          <div class="glass-card border border-neon-violet/30 rounded-2xl p-4 text-center shadow-[0_0_15px_rgba(139,92,246,0.15)]">
+            <span class="text-[10px] font-black text-neon-violet uppercase tracking-wider">Tỷ Lệ Check-in</span>
+            <p class="text-2xl sm:text-3xl font-black text-neon-violet mt-1 font-mono drop-shadow-[0_0_10px_rgba(139,92,246,0.5)]">
+              {{ stats()?.checkInRate }}%
+            </p>
           </div>
         </div>
       }
 
-      <!-- Live Camera Scanner Viewport -->
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <!-- Cyberpunk Sci-Fi Camera HUD Viewport -->
+      <div class="glass-panel border border-white/15 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
           <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>📷</span>
-              <span>Quét mã QR trực tiếp qua Camera</span>
+            <h2 class="text-base font-black text-white flex items-center gap-2 uppercase tracking-wide">
+              <span class="w-2.5 h-2.5 rounded-full bg-neon-cyan shadow-[0_0_8px_#06b6d4]"></span>
+              Quét Mã QR Trực Tiếp Bằng Camera
             </h2>
-            <p class="text-xs text-slate-400">Đưa mã QR trên vé vào khung quét camera để nhận diện tự động</p>
+            <p class="text-xs text-slate-400">Đưa mã QR trên vé vào tâm ngắm HUD để giải mã chữ ký số tức thì</p>
           </div>
-          <button type="button" (click)="toggleCamera()"
-            class="px-5 py-2.5 text-xs font-bold rounded-xl transition flex items-center gap-2"
-            [ngClass]="cameraActive() ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-600/30'">
-            <span>{{ cameraActive() ? '⏹ Tắt Camera' : '▶ Bật Camera quét vé' }}</span>
+          <button
+            type="button"
+            (click)="toggleCamera()"
+            class="px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-xl transition flex items-center gap-2 active:scale-95 shadow-lg"
+            [ngClass]="cameraActive() ? 'bg-neon-rose text-white shadow-neon-rose/30 hover:bg-rose-600' : 'btn-primary-glow'">
+            <span>{{ cameraActive() ? '⏹ Tắt Camera' : '▶ Bật Camera Quét Vé' }}</span>
           </button>
         </div>
 
         @if (cameraActive()) {
-          <div class="relative rounded-2xl overflow-hidden border-2 border-purple-500/40 bg-black min-h-[320px] flex items-center justify-center">
+          <div class="relative rounded-2xl overflow-hidden border-2 border-neon-cyan/40 bg-black min-h-[340px] flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.2)]">
             <div id="qr-reader" class="w-full"></div>
+
+            <!-- Sci-Fi HUD Reticle Brackets -->
+            <div class="absolute inset-8 pointer-events-none flex flex-col justify-between z-10">
+              <div class="flex justify-between">
+                <div class="w-8 h-8 border-t-4 border-l-4 border-neon-cyan shadow-[0_0_10px_#06b6d4]"></div>
+                <div class="w-8 h-8 border-t-4 border-r-4 border-neon-cyan shadow-[0_0_10px_#06b6d4]"></div>
+              </div>
+              <div class="flex justify-between">
+                <div class="w-8 h-8 border-b-4 border-l-4 border-neon-cyan shadow-[0_0_10px_#06b6d4]"></div>
+                <div class="w-8 h-8 border-b-4 border-r-4 border-neon-cyan shadow-[0_0_10px_#06b6d4]"></div>
+              </div>
+            </div>
+
+            <!-- Animated Laser Sweep Line -->
+            <div class="absolute inset-x-8 h-0.5 bg-gradient-to-r from-transparent via-neon-cyan to-transparent shadow-[0_0_15px_#06b6d4] animate-laser pointer-events-none z-10"></div>
+
+            <!-- Verifying state overlay -->
             @if (verifying()) {
-              <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-white text-sm font-bold gap-2 z-20">
-                <span class="animate-spin text-xl">⏳</span>
-                <span>Đang đối soát chữ ký số HMAC...</span>
+              <div class="absolute inset-0 bg-obsidian-base/85 backdrop-blur-md flex items-center justify-center text-white text-xs font-black uppercase tracking-wider gap-3 z-30">
+                <div class="w-6 h-6 rounded-full border-2 border-neon-cyan border-t-transparent animate-spin"></div>
+                <span>Đang Đối Soát Chữ Ký Số HMAC...</span>
               </div>
             }
           </div>
         }
       </div>
 
-      <!-- Manual Scan Input Panel (Fallback) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-        <form [formGroup]="scanForm" (ngSubmit)="onScanSubmit()" class="space-y-4">
-          <label class="block text-sm font-bold text-white">
-            Nhập hoặc dán chuỗi ký số QR (Dành cho máy quét mã vạch USB / Keyboard Wedge):
+      <!-- Manual Barcode Scanner Wedge Input (Hardware gun / Paste) -->
+      <div class="glass-card border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl backdrop-blur-2xl">
+        <form [formGroup]="scanForm" (ngSubmit)="onScanSubmit()" class="space-y-3">
+          <label class="block text-xs font-black text-slate-300 uppercase tracking-wider">
+            Nhập hoặc Quét Bằng Máy Quét Mã Vạch Cầm Tay (Wedge / USB / 2D Scanner):
           </label>
           <div class="flex gap-3">
-            <input type="text" formControlName="qrInput" placeholder='Paste chuỗi JSON QR {"payload":...,"signature":...}'
-              class="flex-1 px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-purple-500 font-mono" />
-            <button type="submit" [disabled]="scanForm.invalid || verifying()"
-              class="px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold rounded-xl transition text-sm shrink-0 shadow-lg shadow-purple-600/30">
-              {{ verifying() ? 'Đang kiểm tra...' : '⚡ Quét vé' }}
+            <input
+              type="text"
+              formControlName="qrInput"
+              placeholder='Nhập mã vé hoặc dán chuỗi JSON HMAC {"payload":...,"signature":...}'
+              class="input-glow flex-1 px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-mono" />
+            <button
+              type="submit"
+              [disabled]="scanForm.invalid || verifying()"
+              class="btn-primary-glow px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>{{ verifying() ? 'Đang Kiểm Tra...' : 'Quét Vé' }}</span>
             </button>
           </div>
         </form>
 
-        <!-- Scanner Result Alert -->
+        <!-- Scanner Result HUD Alert Card -->
         @if (lastResult()) {
-          <div class="p-6 rounded-2xl border transition-all duration-200"
+          <div class="p-6 rounded-2xl border transition-all duration-300 shadow-2xl"
             [ngClass]="{
-              'bg-emerald-500/15 border-emerald-500/40 text-emerald-200': lastResult()?.status === 'SUCCESS',
-              'bg-rose-500/15 border-rose-500/40 text-rose-200': lastResult()?.status === 'ALREADY_USED',
-              'bg-amber-500/15 border-amber-500/40 text-amber-200': lastResult()?.status === 'INVALID' || lastResult()?.status === 'WRONG_EVENT'
+              'bg-emerald-500/15 border-emerald-500/60 shadow-[0_0_25px_rgba(16,185,129,0.3)] text-emerald-200': lastResult()?.status === 'SUCCESS',
+              'bg-rose-500/15 border-rose-500/60 shadow-[0_0_25px_rgba(244,63,94,0.3)] text-rose-200 animate-shake': lastResult()?.status === 'ALREADY_USED',
+              'bg-amber-500/15 border-amber-500/60 shadow-[0_0_25px_rgba(245,158,11,0.3)] text-amber-200': lastResult()?.status === 'INVALID' || lastResult()?.status === 'WRONG_EVENT'
             }">
             <div class="flex items-start gap-4">
-              <span class="text-3xl shrink-0">
+              <span class="text-4xl shrink-0">
                 {{ lastResult()?.status === 'SUCCESS' ? '✅' : (lastResult()?.status === 'ALREADY_USED' ? '🚨' : '⚠️') }}
               </span>
-              <div class="space-y-2 flex-1">
-                <h3 class="text-lg font-extrabold tracking-tight">
+
+              <div class="space-y-3 flex-1">
+                <h3 class="text-lg font-black tracking-tight">
                   {{ lastResult()?.message }}
                 </h3>
 
                 @if (lastResult()?.ticketCode) {
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs border-t border-white/10">
-                    <div>
-                      <span class="opacity-60 block">Mã vé:</span>
-                      <span class="font-mono font-bold">{{ lastResult()?.ticketCode }}</span>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs border-t border-white/10">
+                    <div class="p-2 rounded-xl bg-obsidian-surface/60 border border-white/10">
+                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Mã Vé:</span>
+                      <span class="font-mono font-black text-white mt-0.5 block">{{ lastResult()?.ticketCode }}</span>
                     </div>
-                    <div>
-                      <span class="opacity-60 block">Vị trí ghế:</span>
-                      <span class="font-bold">{{ lastResult()?.seatLabel }}</span>
+                    <div class="p-2 rounded-xl bg-obsidian-surface/60 border border-white/10">
+                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Vị Trí Ghế:</span>
+                      <span class="font-black text-neon-cyan mt-0.5 block text-sm">{{ lastResult()?.seatLabel }}</span>
                     </div>
-                    <div>
-                      <span class="opacity-60 block">Hạng vé:</span>
-                      <span class="font-bold">{{ lastResult()?.tierName }}</span>
+                    <div class="p-2 rounded-xl bg-obsidian-surface/60 border border-white/10">
+                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Hạng Vé:</span>
+                      <span class="font-bold text-neon-violet mt-0.5 block">{{ lastResult()?.tierName }}</span>
                     </div>
-                    <div>
-                      <span class="opacity-60 block">Khách hàng:</span>
-                      <span class="font-bold">{{ lastResult()?.customerName }}</span>
+                    <div class="p-2 rounded-xl bg-obsidian-surface/60 border border-white/10">
+                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Khách Hàng:</span>
+                      <span class="font-bold text-white mt-0.5 block truncate">{{ lastResult()?.customerName }}</span>
                     </div>
                   </div>
                 }
@@ -284,7 +324,6 @@ export class StaffScannerComponent implements OnInit, OnDestroy {
 
   private handleQrScanSuccess(decodedText: string): void {
     const now = Date.now();
-    // Debounce: tránh quét liên tục cùng 1 mã trong vòng 2.5 giây
     if (decodedText === this.lastScannedText && (now - this.lastScannedTime < 2500)) {
       return;
     }
@@ -420,14 +459,12 @@ export class StaffScannerComponent implements OnInit, OnDestroy {
     this.verifying.set(true);
     this.lastResult.set(null);
 
-    // If running in offline mode: execute offline check directly
     if (!this.effectiveOnline()) {
       this.executeOfflineCheck(qrInput);
       this.verifying.set(false);
       return;
     }
 
-    // Online mode: call backend API
     this.api.post<CheckInResult>('check-in/scan', {
       qrCodeString: qrInput,
       eventId: this.currentEventId || undefined
@@ -441,7 +478,6 @@ export class StaffScannerComponent implements OnInit, OnDestroy {
         }
       },
       error: () => {
-        // Fallback to offline check if network unexpectedly drops
         this.executeOfflineCheck(qrInput);
         this.verifying.set(false);
       }
@@ -451,7 +487,6 @@ export class StaffScannerComponent implements OnInit, OnDestroy {
   private setCheckInResult(result: CheckInResult): void {
     this.lastResult.set(result);
 
-    // Phát âm thanh phản hồi tức thì
     if (result.status === 'SUCCESS') {
       this.audio.playSuccess();
     } else if (result.status === 'ALREADY_USED') {
@@ -511,7 +546,6 @@ export class StaffScannerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Valid offline scan
     ticket.isCheckedIn = true;
     localStorage.setItem('offline_tickets_manifest', JSON.stringify(manifest));
 

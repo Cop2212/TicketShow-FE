@@ -32,118 +32,165 @@ export interface OrderDetailResponse {
   standalone: true,
   imports: [CommonModule, RouterLink, FormsModule],
   template: `
-    <div class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <div class="max-w-4xl mx-auto px-4 py-10 space-y-8 animate-fade-in">
       <!-- Checkout Header -->
-      <div class="text-center space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-          <span>🔒 CỔNG THANH TOÁN BẢO MẬT SSL 256-BIT</span>
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-neon-violet/10 text-neon-violet border border-neon-violet/30 shadow-[0_0_15px_rgba(139,92,246,0.2)]">
+          <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+          <span>CỔNG THANH TOÁN BẢO MẬT SSL 256-BIT</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Xác nhận Đặt vé & Thanh toán</h1>
-        <p class="text-xs text-slate-400">Vui lòng hoàn tất thanh toán trước khi thời gian giữ chỗ kết thúc</p>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+          Xác Nhận Đặt Vé & Thanh Toán
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+          Ghế của bạn đang được khóa độc quyền trên hệ thống Redis. Vui lòng hoàn tất thanh toán trước khi thời gian giữ chỗ kết thúc.
+        </p>
       </div>
 
       @if (loading()) {
-        <div class="py-20 text-center text-slate-500">
-          <span class="inline-block animate-spin mr-2">🔄</span> Đang nạp thông tin đơn giữ chỗ...
+        <div class="py-24 flex flex-col items-center justify-center space-y-4">
+          <div class="w-12 h-12 rounded-full border-4 border-neon-cyan/20 border-t-neon-cyan animate-spin"></div>
+          <span class="text-xs text-slate-400 font-mono tracking-widest uppercase">Đang nạp thông tin đơn giữ chỗ...</span>
         </div>
       } @else if (!order()) {
-        <div class="p-8 bg-slate-900 border border-slate-800 rounded-3xl text-center space-y-4">
-          <span class="text-4xl">⚠️</span>
-          <h2 class="text-lg font-bold text-white">Không tìm thấy đơn hàng</h2>
-          <p class="text-xs text-slate-400">Đơn hàng không tồn tại hoặc đã bị hủy trước đó.</p>
-          <a routerLink="/" class="inline-block px-5 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs">
-            Quay về trang chủ
+        <div class="p-10 glass-panel border border-white/10 rounded-3xl text-center space-y-4 max-w-md mx-auto shadow-2xl">
+          <span class="text-5xl block">⚠️</span>
+          <h2 class="text-lg font-black text-white">Không Tìm Thấy Đơn Hàng</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Đơn hàng này không tồn tại hoặc thời gian giữ chỗ 5 phút đã hết hạn và ghế đã tự động được giải phóng.
+          </p>
+          <a routerLink="/" class="btn-primary-glow inline-block px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider">
+            Quay Về Trang Chủ
           </a>
         </div>
       } @else {
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <!-- Left: Order Details & Seat Summary (2 cols) -->
           <div class="md:col-span-2 space-y-6">
             <!-- Event & Seats Summary Card -->
-            <div class="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4 shadow-xl">
-              <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-5 shadow-2xl backdrop-blur-2xl">
+              <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
                 <div>
-                  <span class="text-[10px] font-mono text-purple-400 block uppercase">Mã đơn đặt vé:</span>
-                  <span class="text-base font-extrabold text-white font-mono">{{ order()?.orderCode }}</span>
+                  <span class="text-[10px] font-mono text-neon-cyan block uppercase tracking-wider font-bold">Mã Đơn Giữ Chỗ:</span>
+                  <span class="text-lg font-black text-white font-mono tracking-wide">{{ order()?.orderCode }}</span>
                 </div>
                 <div class="text-right">
-                  <span class="text-[10px] text-slate-400 block uppercase">Khách hàng:</span>
-                  <span class="text-xs font-bold text-white">{{ order()?.customerName }}</span>
-                  <p class="text-[10px] text-slate-500">{{ order()?.customerEmail }}</p>
+                  <span class="text-[10px] text-slate-400 block uppercase tracking-wider font-bold">Khách Hàng Nhận Vé:</span>
+                  <span class="text-xs font-black text-white">{{ order()?.customerName }}</span>
+                  <p class="text-[10px] text-slate-400 font-mono">{{ order()?.customerEmail }}</p>
                 </div>
               </div>
 
-              <!-- Selected Seats -->
+              <!-- Selected Seats / Tiers -->
               <div>
-                <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Vị trí ghế đã giữ chỗ:</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <h3 class="text-xs font-black text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                  Vị trí vé đã khóa độc quyền:
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   @for (t of order()?.tickets; track t.id) {
-                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+                    <div class="p-3 bg-obsidian-surface/90 border border-white/10 rounded-2xl flex items-center justify-between hover:border-neon-violet/40 transition">
                       <div>
-                        <span class="text-xs font-bold text-purple-400 font-mono">{{ t.seatLabel }}</span>
-                        <p class="text-[10px] text-slate-400">{{ t.tierName || 'Vé show' }}</p>
+                        <span class="text-xs font-black text-neon-cyan font-mono">{{ t.seatLabel }}</span>
+                        <p class="text-[10px] text-slate-400 mt-0.5">{{ t.tierName || 'Vé Sự Kiện' }}</p>
                       </div>
-                      <span class="text-[10px] font-bold text-emerald-400">ĐÃ KHÓA</span>
+                      <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase">
+                        ĐÃ KHÓA
+                      </span>
                     </div>
                   }
                 </div>
               </div>
 
               <!-- Price Breakdown -->
-              <div class="pt-4 border-t border-slate-800 space-y-2 text-xs">
+              <div class="pt-4 border-t border-white/10 space-y-2 text-xs">
                 <div class="flex justify-between text-slate-400">
                   <span>Số lượng vé:</span>
                   <span class="font-bold text-white">{{ order()?.tickets?.length }} vé</span>
                 </div>
                 <div class="flex justify-between text-slate-400">
                   <span>Phí dịch vụ nền tảng:</span>
-                  <span class="text-emerald-400 font-bold">Miễn phí (0 đ)</span>
+                  <span class="text-neon-cyan font-bold">Miễn phí (0 ₫)</span>
                 </div>
-                <div class="flex justify-between items-center text-sm pt-2 border-t border-slate-800/60 font-bold">
-                  <span class="text-white">Tổng tiền thanh toán:</span>
-                  <span class="text-xl font-extrabold text-emerald-400">{{ order()?.totalAmount | number }} VNĐ</span>
+                <div class="flex justify-between items-baseline text-sm pt-3 border-t border-white/10 font-bold">
+                  <span class="text-white uppercase tracking-wider text-xs">Tổng tiền thanh toán:</span>
+                  <span class="text-2xl font-black text-neon-emerald tracking-tight drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+                    {{ order()?.totalAmount | number }} ₫
+                  </span>
                 </div>
               </div>
             </div>
 
             <!-- Payment Methods Selector -->
-            <div class="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4 shadow-xl">
-              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Chọn phương thức thanh toán:</h3>
-              <div class="space-y-2.5">
-                <label class="flex items-center justify-between p-3.5 bg-slate-950 border rounded-2xl cursor-pointer transition"
-                  [ngClass]="selectedGateway === 'VNPAY_QR' ? 'border-purple-500 bg-purple-950/20' : 'border-slate-800 hover:border-slate-700'">
-                  <div class="flex items-center gap-3">
-                    <input type="radio" name="gateway" value="VNPAY_QR" [(ngModel)]="selectedGateway" class="accent-purple-600" />
+            <div class="glass-card border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl backdrop-blur-2xl">
+              <h3 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                <span class="text-neon-cyan">💳</span>
+                Chọn Phương Thức Thanh Toán:
+              </h3>
+              <div class="space-y-3">
+                <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
+                  [ngClass]="selectedGateway === 'VNPAY_QR' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  <div class="flex items-center gap-3.5">
+                    <input type="radio" name="gateway" value="VNPAY_QR" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
                     <div>
-                      <p class="text-xs font-bold text-white">VNPAY-QR (Quét mã qua App Ngân hàng)</p>
-                      <p class="text-[10px] text-slate-500">Hỗ trợ hơn 40 ngân hàng & ví điện tử tại Việt Nam</p>
+                      <p class="text-xs font-black text-white flex items-center gap-2">
+                        <span>VNPAY-QR / VietQR 247</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40">KHUYÊN DÙNG</span>
+                      </p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">Quét mã bằng hơn 40 App Ngân hàng (Vietcombank, MB, Techcombank, BIDV...)</p>
                     </div>
                   </div>
-                  <span class="text-lg">🏦</span>
+                  <span class="text-2xl">🏦</span>
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 bg-slate-950 border rounded-2xl cursor-pointer transition"
-                  [ngClass]="selectedGateway === 'MOMO' ? 'border-purple-500 bg-purple-950/20' : 'border-slate-800 hover:border-slate-700'">
-                  <div class="flex items-center gap-3">
-                    <input type="radio" name="gateway" value="MOMO" [(ngModel)]="selectedGateway" class="accent-purple-600" />
-                    <div>
-                      <p class="text-xs font-bold text-white">Ví MoMo</p>
-                      <p class="text-[10px] text-slate-500">Thanh toán tức thì qua ví điện tử MoMo</p>
+                <!-- Simulated VietQR Display if VNPAY_QR selected -->
+                @if (selectedGateway === 'VNPAY_QR') {
+                  <div class="p-4 bg-obsidian-surface border border-neon-cyan/30 rounded-2xl flex flex-col sm:flex-row items-center gap-4 animate-fade-in">
+                    <div class="w-32 h-32 bg-white p-2 rounded-xl flex items-center justify-center shrink-0 shadow-lg">
+                      <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TICKETSHOW-' + order()?.orderCode" alt="VietQR" class="w-full h-full object-contain" />
+                    </div>
+                    <div class="space-y-1.5 text-xs w-full">
+                      <div class="flex justify-between border-b border-white/10 pb-1">
+                        <span class="text-slate-400">Ngân hàng:</span>
+                        <span class="font-bold text-white">MB BANK (Quân Đội)</span>
+                      </div>
+                      <div class="flex justify-between border-b border-white/10 pb-1">
+                        <span class="text-slate-400">Số tài khoản:</span>
+                        <span class="font-mono font-black text-neon-cyan">888899998888</span>
+                      </div>
+                      <div class="flex justify-between border-b border-white/10 pb-1">
+                        <span class="text-slate-400">Nội dung CK:</span>
+                        <span class="font-mono font-black text-neon-violet">{{ order()?.orderCode }}</span>
+                      </div>
+                      <p class="text-[10px] text-emerald-400 font-semibold pt-1">
+                        ✓ Quét mã trên hoặc bấm nút thanh toán để hệ thống tự động kiểm tra đối soát.
+                      </p>
                     </div>
                   </div>
-                  <span class="text-lg">📱</span>
+                }
+
+                <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
+                  [ngClass]="selectedGateway === 'MOMO' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  <div class="flex items-center gap-3.5">
+                    <input type="radio" name="gateway" value="MOMO" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
+                    <div>
+                      <p class="text-xs font-black text-white">Ví Điện Tử MoMo</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">Xác nhận thanh toán 1 chạm qua ứng dụng MoMo</p>
+                    </div>
+                  </div>
+                  <span class="text-2xl">📱</span>
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 bg-slate-950 border rounded-2xl cursor-pointer transition"
-                  [ngClass]="selectedGateway === 'CREDIT_CARD' ? 'border-purple-500 bg-purple-950/20' : 'border-slate-800 hover:border-slate-700'">
-                  <div class="flex items-center gap-3">
-                    <input type="radio" name="gateway" value="CREDIT_CARD" [(ngModel)]="selectedGateway" class="accent-purple-600" />
+                <label class="flex items-center justify-between p-4 rounded-2xl cursor-pointer transition border"
+                  [ngClass]="selectedGateway === 'CREDIT_CARD' ? 'border-neon-violet bg-neon-violet/10 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : 'border-white/10 bg-obsidian-surface/60 hover:border-white/20'">
+                  <div class="flex items-center gap-3.5">
+                    <input type="radio" name="gateway" value="CREDIT_CARD" [(ngModel)]="selectedGateway" class="accent-neon-violet scale-110" />
                     <div>
-                      <p class="text-xs font-bold text-white">Thẻ Quốc Tế (Visa / Mastercard / JCB)</p>
-                      <p class="text-[10px] text-slate-500">Xác thực mã OTP 3D Secure bảo mật</p>
+                      <p class="text-xs font-black text-white">Thẻ Quốc Tế (Visa / Mastercard / JCB)</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">Xác thực mã 3D Secure bảo mật tuyệt đối</p>
                     </div>
                   </div>
-                  <span class="text-lg">💳</span>
+                  <span class="text-2xl">💳</span>
                 </label>
               </div>
             </div>
@@ -152,34 +199,50 @@ export interface OrderDetailResponse {
           <!-- Right: Countdown Timer & Action Panel (1 col) -->
           <div class="space-y-6">
             <!-- Countdown Timer Card -->
-            <div class="p-6 bg-slate-900 border border-purple-500/30 rounded-3xl text-center space-y-3 shadow-xl">
-              <span class="text-[11px] text-purple-400 font-semibold uppercase tracking-wider block">Thời gian giữ chỗ còn lại</span>
-              <div class="text-4xl font-extrabold font-mono"
-                [ngClass]="secondsLeft() < 60 ? 'text-rose-400 animate-pulse' : 'text-purple-300'">
+            <div class="glass-card border rounded-3xl p-6 text-center space-y-3 shadow-2xl transition duration-300"
+              [ngClass]="secondsLeft() < 60 ? 'border-neon-rose shadow-[0_0_25px_rgba(244,63,94,0.35)]' : 'border-neon-violet/40 shadow-[0_0_20px_rgba(139,92,246,0.2)]'">
+              <span class="text-[11px] font-black uppercase tracking-widest block"
+                [ngClass]="secondsLeft() < 60 ? 'text-neon-rose animate-pulse' : 'text-neon-cyan'">
+                Thời Gian Giữ Chỗ Còn Lại
+              </span>
+              <div class="text-5xl font-black font-mono tracking-wider drop-shadow-md"
+                [ngClass]="secondsLeft() < 60 ? 'text-neon-rose animate-ping' : 'text-white'">
                 {{ formattedTimer() }}
               </div>
-              <p class="text-[10px] text-slate-500">Nếu quá thời gian này, các vị trí ghế sẽ tự động giải phóng cho khán giả khác.</p>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                Sau thời gian này, Redis Worker sẽ tự động giải phóng ghế đã khóa về trạng thái Available.
+              </p>
             </div>
 
             <!-- Pay Now Button -->
-            <button (click)="onConfirmPayment()" [disabled]="paying() || secondsLeft() <= 0"
-              class="w-full py-4 px-6 rounded-2xl font-extrabold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white transition shadow-lg shadow-purple-600/30 text-sm flex items-center justify-center gap-2">
-              <span>{{ paying() ? 'Đang xác thực giao dịch...' : '⚡ Xác nhận & Thanh toán ngay' }}</span>
+            <button
+              type="button"
+              (click)="onConfirmPayment()"
+              [disabled]="paying() || secondsLeft() <= 0"
+              class="btn-primary-glow w-full py-4 px-6 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>⚡</span>
+              <span>{{ paying() ? 'Đang xác thực giao dịch...' : 'Xác Nhận & Thanh Toán Ngay' }}</span>
             </button>
 
             <!-- Cancel Order Button -->
-            <button (click)="onCancelOrder()" [disabled]="paying()"
-              class="w-full py-3 px-4 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-slate-800 transition">
-              Hủy đơn & Chọn lại ghế
+            <button
+              type="button"
+              (click)="onCancelOrder()"
+              [disabled]="paying()"
+              class="btn-danger-glow w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+              <span>❌</span>
+              <span>Hủy Đơn & Chọn Lại Ghế</span>
             </button>
 
             <!-- Security Trust Badges -->
-            <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-800/80 space-y-2 text-[11px] text-slate-400">
-              <div class="flex items-center gap-2 text-slate-300">
-                <span>🛡️</span>
-                <span class="font-semibold">Mã hóa ký số QR HMAC-SHA256</span>
+            <div class="p-4 rounded-2xl bg-obsidian-surface/60 border border-white/10 space-y-2.5 text-xs text-slate-400">
+              <div class="flex items-center gap-2 text-slate-200">
+                <span class="text-neon-cyan">🛡️</span>
+                <span class="font-black text-xs uppercase tracking-wider">Mã Hóa QR HMAC-SHA256</span>
               </div>
-              <p class="text-[10px] text-slate-500">Vé điện tử (E-ticket) sau khi thanh toán được gửi ngay lập tức về email và lưu trong mục "Vé của tôi".</p>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                Vé điện tử (E-ticket) sau khi thanh toán được kích hoạt chữ ký số chống vé giả mạo, lưu trực tiếp trong mục "Vé của tôi".
+              </p>
             </div>
           </div>
         </div>
@@ -234,7 +297,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             return;
           }
 
-          // Calculate remaining seconds from expiresAt
           const expiryDate = new Date(res.data.expiresAt).getTime();
           const now = Date.now();
           const remainingSec = Math.max(0, Math.floor((expiryDate - now) / 1000));
