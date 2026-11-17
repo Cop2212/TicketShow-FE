@@ -42,27 +42,33 @@ import { UserRole } from '../../core/models/api-response.model';
                class="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">
               Vé Của Tôi
             </a>
-            <a routerLink="/staff/scanner"
+            <a routerLink="/scanner"
                routerLinkActive="bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/40 shadow-glow-cyan font-bold"
                class="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">
               Cổng Soát Vé HUD
             </a>
           </div>
 
-          <!-- Auth / Profile Section -->
+          <!-- Auth / Profile Section with Dynamic RBAC Switcher -->
           <div class="flex items-center gap-2.5">
             @if (authService.currentUser(); as user) {
-              <div class="flex items-center gap-2 pl-3 border-l border-white/10">
+              <div class="flex items-center gap-3 pl-3 border-l border-white/10">
                 <div class="hidden sm:flex flex-col text-right">
-                  <span class="text-xs font-bold text-white leading-tight truncate max-w-[120px]">{{ user.fullName }}</span>
-                  <span class="text-[10px] text-brand-cyan font-mono leading-tight">Khách hàng</span>
+                  <span class="text-xs font-bold text-white leading-tight truncate max-w-[130px]">{{ user.fullName }}</span>
+                  <span class="text-[10px] text-brand-cyan font-black font-mono leading-tight tracking-wide">
+                    {{ getRoleBadge(user.role) }}
+                  </span>
                 </div>
-                @if (user.role === UserRole.Admin) {
-                  <a routerLink="/admin"
-                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-blue/20 text-brand-cyan border border-brand-cyan/30 hover:bg-brand-cyan/20 transition">
-                    Admin
+
+                <!-- Dynamic Management Button (Admin / Organizer / Venue Owner / Staff) -->
+                @if (getManagementLink(user.role); as mgmt) {
+                  <a [routerLink]="mgmt.path"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/40 hover:bg-brand-cyan hover:text-canvas transition shadow-glow-cyan flex items-center gap-1.5 active:scale-95">
+                    <span>{{ mgmt.icon }}</span>
+                    <span>{{ mgmt.label }}</span>
                   </a>
                 }
+
                 <button
                   type="button"
                   (click)="authService.logout()"
@@ -113,7 +119,7 @@ import { UserRole } from '../../core/models/api-response.model';
               <ul class="space-y-2 text-xs text-slate-400">
                 <li><a routerLink="/" class="hover:text-brand-cyan transition">Sự Kiện Nổi Bật</a></li>
                 <li><a routerLink="/my-tickets" class="hover:text-brand-cyan transition">Vé Của Tôi</a></li>
-                <li><a routerLink="/staff/scanner" class="hover:text-brand-cyan transition">Cổng Soát Vé Real-time</a></li>
+                <li><a routerLink="/scanner" class="hover:text-brand-cyan transition">Cổng Soát Vé Real-time</a></li>
               </ul>
             </div>
             <div>
@@ -141,4 +147,34 @@ import { UserRole } from '../../core/models/api-response.model';
 export class ClientLayoutComponent {
   readonly authService = inject(AuthService);
   readonly UserRole = UserRole;
+
+  getRoleBadge(role?: UserRole): string {
+    switch (role) {
+      case UserRole.Admin:
+        return 'Quản Trị Viên';
+      case UserRole.Organizer:
+        return 'Ban Tổ Chức Show';
+      case UserRole.VenueOwner:
+        return 'Chủ Địa Điểm';
+      case UserRole.Staff:
+        return 'Nhân Viên Soát Vé';
+      default:
+        return 'Khách Hàng';
+    }
+  }
+
+  getManagementLink(role?: UserRole): { path: string; label: string; icon: string } | null {
+    switch (role) {
+      case UserRole.Admin:
+        return { path: '/admin', label: 'Quản Trị', icon: '👑' };
+      case UserRole.Organizer:
+        return { path: '/admin', label: 'Quản Lý Show', icon: '🎪' };
+      case UserRole.VenueOwner:
+        return { path: '/admin', label: 'Quản Lý Địa Điểm', icon: '🏢' };
+      case UserRole.Staff:
+        return { path: '/scanner', label: 'Soát Vé HUD', icon: '📷' };
+      default:
+        return null;
+    }
+  }
 }

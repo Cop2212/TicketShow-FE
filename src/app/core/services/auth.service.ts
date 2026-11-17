@@ -33,6 +33,12 @@ export class AuthService {
   readonly userRole = computed(() => this.currentUser()?.role ?? null);
   readonly isAdmin = computed(() => this.currentUser()?.role === UserRole.Admin);
   readonly isStaff = computed(() => this.currentUser()?.role === UserRole.Staff);
+  readonly isOrganizer = computed(() => this.currentUser()?.role === UserRole.Organizer);
+  readonly isVenueOwner = computed(() => this.currentUser()?.role === UserRole.VenueOwner);
+  readonly isManagementUser = computed(() => {
+    const r = this.currentUser()?.role;
+    return r === UserRole.Admin || r === UserRole.Organizer || r === UserRole.VenueOwner || r === UserRole.Staff;
+  });
 
   login(credentials: LoginRequest): Observable<ApiResponse<AuthResult>> {
     return this.api.post<AuthResult, LoginRequest>('auth/login', credentials).pipe(

@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { authGuard, roleGuard } from './core/guards/auth.guard';
+import { UserRole } from './core/models/api-response.model';
 import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { HomeComponent } from './features/home/home.component';
@@ -60,6 +62,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminLayoutComponent,
+    canActivate: [authGuard, roleGuard([UserRole.Admin, UserRole.Organizer, UserRole.VenueOwner, UserRole.Staff])],
     children: [
       {
         path: '',

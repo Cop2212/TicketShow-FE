@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
 import { NavigationService } from '../../core/services/navigation.service';
+import { UserRole } from '../../core/models/api-response.model';
 
 @Component({
   selector: 'app-admin-layout',
@@ -10,7 +11,7 @@ import { NavigationService } from '../../core/services/navigation.service';
   imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <div class="min-h-screen flex bg-canvas text-slate-100">
-      <!-- Sidebar -->
+      <!-- Sidebar with Dynamic RBAC Menus -->
       <aside class="w-64 border-r border-white/10 bg-canvas-card flex flex-col justify-between shrink-0">
         <div>
           <!-- Logo & Brand -->
@@ -21,25 +22,35 @@ import { NavigationService } from '../../core/services/navigation.service';
               </span>
               <span class="tracking-tight drop-shadow">TicketShow</span>
               <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/40">
-                PRO
+                {{ getWorkspaceBadge() }}
               </span>
             </a>
           </div>
 
-          <!-- Quick Action -->
-          <div class="p-4 pb-2">
-            <a routerLink="/admin/events/create"
-              class="btn-primary-glow flex items-center justify-center gap-2 px-3 py-3 text-xs font-black uppercase tracking-wider rounded-xl">
-              <span>➕</span>
-              <span>Tạo Show Diễn Mới</span>
-            </a>
-          </div>
+          <!-- Quick Action based on User Role -->
+          @if (canCreateShow()) {
+            <div class="p-4 pb-2">
+              <a routerLink="/admin/events/create"
+                class="btn-primary-glow flex items-center justify-center gap-2 px-3 py-3 text-xs font-black uppercase tracking-wider rounded-xl">
+                <span>➕</span>
+                <span>Tạo Show Diễn Mới</span>
+              </a>
+            </div>
+          } @else if (isVenueOwner()) {
+            <div class="p-4 pb-2">
+              <a routerLink="/admin/venues"
+                class="btn-primary-glow flex items-center justify-center gap-2 px-3 py-3 text-xs font-black uppercase tracking-wider rounded-xl">
+                <span>🏛️</span>
+                <span>Quản Lý Địa Điểm</span>
+              </a>
+            </div>
+          }
 
-          <!-- Dynamic RBAC Navigation Menu -->
+          <!-- Dynamic RBAC Navigation Menu (Loaded from Backend for Current Role) -->
           <nav class="p-4 space-y-1.5">
             @if (navService.loading()) {
               <div class="px-3 py-6 text-xs text-slate-500 text-center animate-pulse font-mono uppercase tracking-wider">
-                Đang tải menu phân quyền...
+                Đang nạp menu phân quyền...
               </div>
             } @else {
               @for (item of navService.menus(); track item.id) {
@@ -60,7 +71,9 @@ import { NavigationService } from '../../core/services/navigation.service';
           <div class="mb-3 px-1">
             <div class="flex items-center gap-2 mb-1">
               <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse shadow-glow-emerald"></span>
-              <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Quản Trị Hệ Thống</p>
+              <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                {{ getRoleTitle() }}
+              </p>
             </div>
             <p class="text-xs font-bold text-white truncate">{{ authService.currentUser()?.fullName }}</p>
             <p class="text-[11px] text-brand-cyan font-mono truncate">{{ authService.currentUser()?.email }}</p>
@@ -91,7 +104,7 @@ import { NavigationService } from '../../core/services/navigation.service';
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-brand-cyan animate-pulse"></span>
-              Enterprise RBAC Guard Active
+              {{ getWorkspaceBanner() }}
             </span>
           </div>
           <div class="flex items-center gap-4">
@@ -112,6 +125,7 @@ import { NavigationService } from '../../core/services/navigation.service';
 export class AdminLayoutComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly navService = inject(NavigationService);
+  readonly UserRole = UserRole;
 
   ngOnInit(): void {
     this.navService.loadNavigation();
@@ -119,5 +133,43 @@ export class AdminLayoutComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  canCreateShow(): boolean {
+    const role = this.authService.currentUser()?.role;
+    return role === UserRole.Admin || role === UserRole.Organizer;
+  }
+
+  isVenueOwner(): boolean {
+    return this.authService.currentUser()?.role === UserRole.VenueOwner;
+  }
+
+  getWorkspaceBadge(): string {
+    const role = this.authService.currentUser()?.role;
+    switch (role) {
+      case UserRole.Organizer: return 'SHOW ORGANIZER';
+      case UserRole.VenueOwner: return 'VENUE OWNER';
+      default: return 'ADMIN PRO';
+    }
+  }
+
+  getRoleTitle(): string {
+    const role = this.authService.currentUser()?.role;
+    switch (role) {
+      case UserRole.Organizer: return 'Ban Tổ Chức Show';
+      case UserRole.VenueOwner: return 'Quản Lý Mặt Bằng';
+      case UserRole.Staff: return 'Nhân Viên Soát Vé';
+      default: return 'Quản Trị Hệ Thống';
+    }
+  }
+
+  getWorkspaceBanner(): string {
+    const role = this.authService.currentUser()?.role;
+    switch (role) {
+      case UserRole.Organizer: return 'Không Gian Quản Trị Show Diễn (Organizer Cockpit)';
+      case UserRole.VenueOwner: return 'Không Gian Quản Lý Mặt Bằng (Venue Cockpit)';
+      case UserRole.Staff: return 'Cổng Soát Vé Real-time (Gate Staff)';
+      default: return 'Không Gian Quản Trị Hệ Thống (Enterprise RBAC)';
+    }
   }
 }
