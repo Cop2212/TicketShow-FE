@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Html5Qrcode } from 'html5-qrcode';
 import { ApiService } from '../../core/services/api.service';
+import { AudioService } from '../../core/services/audio.service';
 
 interface CheckInResult {
   status: 'SUCCESS' | 'ALREADY_USED' | 'INVALID' | 'WRONG_EVENT';
@@ -98,11 +100,41 @@ interface CheckInStats {
         </div>
       }
 
-      <!-- Scan Input Panel -->
+      <!-- Live Camera Scanner Viewport -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span>📷</span>
+              <span>Quét mã QR trực tiếp qua Camera</span>
+            </h2>
+            <p class="text-xs text-slate-400">Đưa mã QR trên vé vào khung quét camera để nhận diện tự động</p>
+          </div>
+          <button type="button" (click)="toggleCamera()"
+            class="px-5 py-2.5 text-xs font-bold rounded-xl transition flex items-center gap-2"
+            [ngClass]="cameraActive() ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-600/30'">
+            <span>{{ cameraActive() ? '⏹ Tắt Camera' : '▶ Bật Camera quét vé' }}</span>
+          </button>
+        </div>
+
+        @if (cameraActive()) {
+          <div class="relative rounded-2xl overflow-hidden border-2 border-purple-500/40 bg-black min-h-[320px] flex items-center justify-center">
+            <div id="qr-reader" class="w-full"></div>
+            @if (verifying()) {
+              <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-white text-sm font-bold gap-2 z-20">
+                <span class="animate-spin text-xl">⏳</span>
+                <span>Đang đối soát chữ ký số HMAC...</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Manual Scan Input Panel (Fallback) -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
         <form [formGroup]="scanForm" (ngSubmit)="onScanSubmit()" class="space-y-4">
           <label class="block text-sm font-bold text-white">
-            Nhập chuỗi mã QR quét được từ Camera (hoặc paste chuỗi ký số QR):
+            Nhập hoặc dán chuỗi ký số QR (Dành cho máy quét mã vạch USB / Keyboard Wedge):
           </label>
           <div class="flex gap-3">
             <input type="text" formControlName="qrInput" placeholder='Paste chuỗi JSON QR {"payload":...,"signature":...}'
@@ -159,9 +191,10 @@ interface CheckInStats {
     </div>
   `
 })
-export class StaffScannerComponent implements OnInit {
+export class StaffScannerComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly audio = inject(AudioService);
 
   readonly verifying = signal(false);
   readonly syncing = signal(false);
@@ -172,10 +205,14 @@ export class StaffScannerComponent implements OnInit {
   readonly stats = signal<CheckInStats | null>(null);
   readonly offlineCount = signal(0);
   readonly pendingSyncCount = signal(0);
+  readonly cameraActive = signal(false);
 
   readonly effectiveOnline = computed(() => this.isOnline() && !this.forceOffline());
 
   private currentEventId: string | null = null;
+  private html5QrCode: Html5Qrcode | null = null;
+  private lastScannedText = '';
+  private lastScannedTime = 0;
 
   readonly scanForm = this.fb.group({
     qrInput: ['', [Validators.required]]
@@ -190,6 +227,73 @@ export class StaffScannerComponent implements OnInit {
       window.addEventListener('online', () => this.isOnline.set(true));
       window.addEventListener('offline', () => this.isOnline.set(false));
     }
+  }
+
+  ngOnDestroy(): void {
+    this.stopCameraScanner();
+  }
+
+  toggleCamera(): void {
+    if (this.cameraActive()) {
+      this.stopCameraScanner();
+    } else {
+      this.cameraActive.set(true);
+      setTimeout(() => this.startCameraScanner(), 150);
+    }
+  }
+
+  private startCameraScanner(): void {
+    const readerElement = document.getElementById('qr-reader');
+    if (!readerElement) return;
+
+    this.html5QrCode = new Html5Qrcode('qr-reader');
+
+    const config = {
+      fps: 10,
+      qrbox: { width: 250, height: 250 },
+      aspectRatio: 1.0
+    };
+
+    this.html5QrCode.start(
+      { facingMode: 'environment' },
+      config,
+      (decodedText: string) => {
+        this.handleQrScanSuccess(decodedText);
+      },
+      () => {
+        // Scanning frame without QR, ignore
+      }
+    ).catch(err => {
+      console.warn('Không thể truy cập camera:', err);
+      alert('Không thể mở Camera. Vui lòng cấp quyền truy cập Camera cho trình duyệt.');
+      this.cameraActive.set(false);
+    });
+  }
+
+  private stopCameraScanner(): void {
+    if (this.html5QrCode) {
+      this.html5QrCode.stop().then(() => {
+        this.html5QrCode?.clear();
+        this.html5QrCode = null;
+      }).catch(() => {
+        this.html5QrCode = null;
+      });
+    }
+    this.cameraActive.set(false);
+  }
+
+  private handleQrScanSuccess(decodedText: string): void {
+    const now = Date.now();
+    // Debounce: tránh quét liên tục cùng 1 mã trong vòng 2.5 giây
+    if (decodedText === this.lastScannedText && (now - this.lastScannedTime < 2500)) {
+      return;
+    }
+
+    this.lastScannedText = decodedText;
+    this.lastScannedTime = now;
+
+    this.scanForm.patchValue({ qrInput: decodedText });
+    this.processTicketScan(decodedText);
   }
 
   toggleForceOffline(): void {
@@ -309,6 +413,10 @@ export class StaffScannerComponent implements OnInit {
     const qrInput = this.scanForm.getRawValue().qrInput?.trim();
     if (!qrInput) return;
 
+    this.processTicketScan(qrInput);
+  }
+
+  private processTicketScan(qrInput: string): void {
     this.verifying.set(true);
     this.lastResult.set(null);
 
@@ -327,7 +435,7 @@ export class StaffScannerComponent implements OnInit {
       next: res => {
         this.verifying.set(false);
         if (res.success && res.data) {
-          this.lastResult.set(res.data);
+          this.setCheckInResult(res.data);
           this.scanForm.reset();
           this.refreshStats();
         }
@@ -338,6 +446,19 @@ export class StaffScannerComponent implements OnInit {
         this.verifying.set(false);
       }
     });
+  }
+
+  private setCheckInResult(result: CheckInResult): void {
+    this.lastResult.set(result);
+
+    // Phát âm thanh phản hồi tức thì
+    if (result.status === 'SUCCESS') {
+      this.audio.playSuccess();
+    } else if (result.status === 'ALREADY_USED') {
+      this.audio.playAlarm();
+    } else {
+      this.audio.playWarning();
+    }
   }
 
   private executeOfflineCheck(qrInput: string): void {
@@ -355,7 +476,7 @@ export class StaffScannerComponent implements OnInit {
 
     const cachedStr = localStorage.getItem('offline_tickets_manifest');
     if (!cachedStr) {
-      this.lastResult.set({
+      this.setCheckInResult({
         status: 'INVALID',
         message: 'Chế độ Offline chưa được tải danh sách vé. Vui lòng bấm "Tải vé Offline" trước khi mất mạng.'
       });
@@ -371,7 +492,7 @@ export class StaffScannerComponent implements OnInit {
 
     const ticket = manifest.find(t => t.ticketCode.toLowerCase() === ticketCode.toLowerCase());
     if (!ticket) {
-      this.lastResult.set({
+      this.setCheckInResult({
         status: 'INVALID',
         message: 'VÉ KHÔNG HỢP LỆ (Không tìm thấy mã vé trong danh sách sự kiện offline)'
       });
@@ -379,7 +500,7 @@ export class StaffScannerComponent implements OnInit {
     }
 
     if (ticket.isCheckedIn) {
-      this.lastResult.set({
+      this.setCheckInResult({
         status: 'ALREADY_USED',
         message: '🚨 CẢNH BÁO GIAN LẬN: VÉ ĐÃ ĐƯỢC CHECK-IN RỒI! (Quét trùng lặp)',
         ticketCode: ticket.ticketCode,
@@ -403,7 +524,7 @@ export class StaffScannerComponent implements OnInit {
     localStorage.setItem('offline_checkin_queue', JSON.stringify(queue));
     this.pendingSyncCount.set(queue.length);
 
-    this.lastResult.set({
+    this.setCheckInResult({
       status: 'SUCCESS',
       message: `✅ CHECK-IN NGOẠI TUYẾN THÀNH CÔNG! Ghế: ${ticket.seatLabel} (Đã lưu vào hàng đợi đồng bộ)`,
       ticketCode: ticket.ticketCode,

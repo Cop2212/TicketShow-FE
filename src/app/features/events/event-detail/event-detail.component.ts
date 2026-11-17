@@ -19,6 +19,7 @@ interface EventDetail {
   salesStartTime: string;
   salesEndTime: string;
   status: number;
+  ticketingMode?: number;
   ticketTiers: Array<{
     id: string;
     name: string;
@@ -70,74 +71,162 @@ interface ReservationResult {
 
         <!-- Main Booking Section: Seatmap & Checkout Panel -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <!-- 2D SVG Seat Map (Col 1-2) -->
-          <div class="lg:col-span-2 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                <span>🗺️ Sơ đồ chọn chỗ ngồi</span>
-              </h2>
-              <span class="text-xs text-slate-400">Chọn tối đa 10 ghế/lần đặt</span>
-            </div>
+          <!-- Col 1-2: Standing Tiers Selector & 2D SVG Seat Map -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Hybrid Mode Tab Switcher (Nếu là concert kết hợp SVĐ) -->
+            @if (event()?.ticketingMode === 3) {
+              <div class="flex items-center gap-2 p-1.5 bg-slate-900 border border-slate-800 rounded-2xl">
+                <button type="button" (click)="activeHybridTab.set('standing')"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
+                  [ngClass]="activeHybridTab() === 'standing' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : 'text-slate-400 hover:text-white'">
+                  <span>🟢</span>
+                  <span>1. Khu Sân Cỏ - Fanzone (Vé đứng)</span>
+                </button>
+                <button type="button" (click)="activeHybridTab.set('seated')"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
+                  [ngClass]="activeHybridTab() === 'seated' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : 'text-slate-400 hover:text-white'">
+                  <span>🟣</span>
+                  <span>2. Khán Đài Khách Ngồi (Ghế 2D)</span>
+                </button>
+              </div>
+            }
 
-            <app-seat-map
-              [seats]="event()!.seats"
-              (selectionChange)="onSeatsSelected($event)"
-            />
+            <!-- 1. Standing Tiers Panel: ONLY if StandingOnly (mode 2) OR (Hybrid mode 3 AND activeHybridTab is standing) -->
+            @if (event()?.ticketingMode === 2 || (event()?.ticketingMode === 3 && activeHybridTab() === 'standing')) {
+              <div class="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                      <span>🟢</span>
+                      <span>{{ event()?.ticketingMode === 3 ? 'Khu Sân Cỏ Fanzone (Vé Đứng Tự Do)' : 'Phân khu Vé Đứng Tự Do (General Admission)' }}</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400">Chọn số lượng vé trực tiếp theo phân khu (không có số ghế)</p>
+                  </div>
+                  <span class="text-[11px] text-purple-400 font-semibold">Tối đa 10 vé</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  @for (tier of event()?.ticketTiers; track tier.id) {
+                    <div class="p-3.5 bg-slate-950 border rounded-2xl flex items-center justify-between gap-3 transition hover:border-slate-700"
+                      [style.borderColor]="tier.colorHex + '40'">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="w-3 h-3 rounded-full" [style.backgroundColor]="tier.colorHex"></span>
+                          <span class="font-bold text-xs text-white">{{ tier.name }}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-purple-300 mt-0.5">{{ tier.price | number:'1.0-0' }} đ</p>
+                        <span class="text-[10px] text-slate-500">Còn {{ tier.totalQuantity - tier.soldQuantity }} vé</span>
+                      </div>
+
+                      <!-- Stepper -->
+                      <div class="flex items-center gap-2">
+                        <button type="button" (click)="updateStandingCount(tier.id, -1)"
+                          class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center justify-center transition">
+                          -
+                        </button>
+                        <span class="w-6 text-center font-bold text-white text-sm font-mono">
+                          {{ standingCounts()[tier.id] || 0 }}
+                        </span>
+                        <button type="button" (click)="updateStandingCount(tier.id, 1)"
+                          class="w-7 h-7 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm flex items-center justify-center transition shadow">
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- 2. Seated Map Panel: ONLY if SeatedOnly (mode 1 or default) OR (Hybrid mode 3 AND activeHybridTab is seated) -->
+            @if (event()?.ticketingMode !== 2 && (event()?.ticketingMode !== 3 || activeHybridTab() === 'seated')) {
+              <div class="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                      <span>🗺️</span>
+                      <span>{{ event()?.ticketingMode === 3 ? 'Khán Đài Khách Ngồi (Ghế 2D)' : 'Sơ đồ chọn chỗ ngồi (Seated Map)' }}</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Click trực tiếp vào vị trí ghế trên sơ đồ 2D để giữ chỗ</p>
+                  </div>
+                  <span class="text-xs text-slate-400 font-semibold">{{ selectedSeats().length }} ghế đã chọn</span>
+                </div>
+
+                <app-seat-map
+                  [seats]="event()!.seats"
+                  (selectionChange)="onSeatsSelected($event)"
+                />
+              </div>
+            }
           </div>
 
           <!-- Selection & Checkout Card (Col 3) -->
           <div class="space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 sticky top-24 shadow-xl">
-              <h3 class="text-lg font-bold text-white pb-3 border-b border-slate-800">Thông tin vé đã chọn</h3>
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 sticky top-24 shadow-xl">
+              <h3 class="text-base font-bold text-white pb-3 border-b border-slate-800">Tóm tắt đơn đặt vé</h3>
 
-              @if (selectedSeats().length === 0) {
-                <div class="py-8 text-center text-sm text-slate-500">
-                  Vui lòng click chọn ghế trên sơ đồ 2D để tiến hành đặt vé.
+              @if (totalTicketsCount() === 0) {
+                <div class="py-8 text-center text-xs text-slate-500 space-y-2">
+                  <span class="text-3xl block">🎟️</span>
+                  <span>Chưa có vé nào được chọn.</span>
+                  <p class="text-[11px] text-slate-600">Vui lòng click chọn ghế ngồi hoặc chọn số lượng vé đứng ở bên trái.</p>
                 </div>
               } @else {
                 <!-- Selected list -->
-                <div class="space-y-3 max-h-56 overflow-y-auto pr-1">
+                <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                  <!-- Seated seats -->
                   @for (seat of selectedSeats(); track seat.id) {
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
                       <div>
                         <span class="font-bold text-white">Ghế {{ seat.rowName }}{{ seat.seatNumber }}</span>
-                        <span class="text-xs text-purple-400 ml-2">({{ seat.tierName }})</span>
+                        <span class="text-[10px] text-purple-400 ml-1.5">({{ seat.tierName }})</span>
                       </div>
-                      <span class="font-semibold text-slate-200">{{ seat.price | number:'1.0-0' }} ₫</span>
+                      <span class="font-extrabold text-slate-200">{{ seat.price | number:'1.0-0' }} ₫</span>
+                    </div>
+                  }
+
+                  <!-- Standing tickets -->
+                  @for (entry of getSelectedStandingList(); track entry.tierId) {
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-purple-500/30 text-xs">
+                      <div>
+                        <span class="font-bold text-purple-300">{{ entry.tierName }}</span>
+                        <span class="text-[10px] text-emerald-400 ml-1.5 font-semibold">(x{{ entry.quantity }} vé đứng)</span>
+                      </div>
+                      <span class="font-extrabold text-emerald-400">{{ (entry.price * entry.quantity) | number:'1.0-0' }} ₫</span>
                     </div>
                   }
                 </div>
 
                 <!-- Price Breakdown -->
-                <div class="pt-4 border-t border-slate-800 space-y-2 text-sm">
+                <div class="pt-3 border-t border-slate-800 space-y-1.5 text-xs">
                   <div class="flex justify-between text-slate-400">
-                    <span>Số lượng ghế:</span>
-                    <span class="font-bold text-white">{{ selectedSeats().length }} vé</span>
+                    <span>Tổng số lượng vé:</span>
+                    <span class="font-bold text-white">{{ totalTicketsCount() }} vé</span>
                   </div>
-                  <div class="flex justify-between text-base font-bold text-white pt-2 border-t border-slate-800/60">
+                  <div class="flex justify-between text-sm font-bold text-white pt-2 border-t border-slate-800/60">
                     <span>Tổng thanh toán:</span>
-                    <span class="text-xl text-purple-400">{{ totalPrice() | number:'1.0-0' }} ₫</span>
+                    <span class="text-xl text-emerald-400 font-extrabold">{{ totalPrice() | number:'1.0-0' }} ₫</span>
                   </div>
                 </div>
 
-                <!-- Customer form if not logged in -->
-                <form [formGroup]="customerForm" class="space-y-3 pt-2">
+                <!-- Customer form -->
+                <form [formGroup]="customerForm" class="space-y-3 pt-2 border-t border-slate-800">
                   <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Họ tên người nhận vé</label>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Họ tên người nhận vé *</label>
                     <input type="text" formControlName="name" placeholder="Nguyễn Văn A"
-                      class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-purple-500" />
+                      class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500" />
                   </div>
                   <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Email nhận E-ticket</label>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Email nhận E-ticket *</label>
                     <input type="email" formControlName="email" placeholder="name@example.com"
-                      class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-purple-500" />
+                      class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500" />
                   </div>
                 </form>
 
                 <button
                   (click)="onReserveSeats()"
-                  [disabled]="reserving() || customerForm.invalid"
-                  class="w-full py-3 px-4 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white transition shadow-lg shadow-purple-600/30 text-sm flex items-center justify-center gap-2">
+                  [disabled]="reserving() || customerForm.invalid || totalTicketsCount() === 0"
+                  class="w-full py-3.5 px-4 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white transition shadow-lg shadow-purple-600/30 text-xs flex items-center justify-center gap-2">
                   <span>🔒</span>
                   <span>{{ reserving() ? 'Đang kích hoạt Redis Lock...' : 'Giữ chỗ & Thanh toán (5 phút)' }}</span>
                 </button>
@@ -146,95 +235,54 @@ interface ReservationResult {
           </div>
         </div>
       }
-
-      <!-- MODAL COUNTDOWN & CHECKOUT SIMULATION -->
-      @if (reservation()) {
-        <div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-8 space-y-6 shadow-2xl relative">
-            <!-- Header with Countdown Timer -->
-            <div class="text-center space-y-2">
-              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-bold">
-                <span>⏱️ ĐANG KHÓA GHẾ (TTL): {{ formattedTimer() }}</span>
-              </div>
-              <h3 class="text-2xl font-extrabold text-white">Xác nhận Đặt vé</h3>
-              <p class="text-xs text-slate-400">Mã đơn: <span class="text-purple-300 font-mono">{{ reservation()?.orderCode }}</span></p>
-            </div>
-
-            <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2 text-sm">
-              <div class="flex justify-between text-slate-400">
-                <span>Danh sách ghế:</span>
-                <span class="text-white font-semibold">
-                  @for (s of reservation()?.seats; track s.seatId) {
-                    {{ s.label }} ({{ s.tierName }})
-                  }
-                </span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Tổng tiền:</span>
-                <span class="text-lg font-bold text-purple-400">{{ reservation()?.totalAmount | number:'1.0-0' }} ₫</span>
-              </div>
-            </div>
-
-            <!-- Simulation Action Buttons -->
-            <div class="space-y-3 pt-2">
-              <button
-                (click)="onSimulatePaymentSuccess()"
-                [disabled]="paying()"
-                class="w-full py-3.5 px-4 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white transition shadow-lg shadow-emerald-600/30 text-sm">
-                {{ paying() ? 'Đang kích hoạt Webhook & Ký số vé...' : '💳 Thanh toán Thành công (Mô phỏng Sandbox)' }}
-              </button>
-
-              <button
-                (click)="onCancelReservation()"
-                class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
-                Hủy giữ chỗ & Quay lại
-              </button>
-            </div>
-          </div>
-        </div>
-      }
     </div>
   `
 })
-export class EventDetailComponent implements OnInit, OnDestroy {
+export class EventDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 
+  readonly activeHybridTab = signal<'standing' | 'seated'>('standing');
   readonly loading = signal(true);
   readonly reserving = signal(false);
   readonly paying = signal(false);
   readonly event = signal<EventDetail | null>(null);
   readonly selectedSeats = signal<SeatItem[]>([]);
-  readonly reservation = signal<ReservationResult | null>(null);
-
-  readonly secondsLeft = signal(300);
-  private timerInterval: number | null = null;
 
   readonly customerForm = this.fb.group({
     name: [this.auth.currentUser()?.fullName || '', [Validators.required]],
     email: [this.auth.currentUser()?.email || '', [Validators.required, Validators.email]],
     phone: ['']
   });
+  readonly standingCounts = signal<Record<string, number>>({});
 
-  readonly totalPrice = computed(() => this.selectedSeats().reduce((sum, s) => sum + s.price, 0));
-
-  readonly formattedTimer = computed(() => {
-    const sec = this.secondsLeft();
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  readonly standingPrice = computed(() => {
+    const ev = this.event();
+    if (!ev) return 0;
+    const counts = this.standingCounts();
+    let sum = 0;
+    for (const [tId, qty] of Object.entries(counts)) {
+      const tier = ev.ticketTiers.find(t => t.id === tId);
+      if (tier) sum += tier.price * qty;
+    }
+    return sum;
   });
 
+  readonly totalPrice = computed(() => {
+    const seatsSum = this.selectedSeats().reduce((sum, s) => sum + s.price, 0);
+    return seatsSum + this.standingPrice();
+  });
+
+  readonly totalTicketsCount = computed(() => {
+    const standingTotal = Object.values(this.standingCounts()).reduce((a, b) => a + b, 0);
+    return this.selectedSeats().length + standingTotal;
+  });
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug') || 'live-concert-ha-noi-2026';
     this.loadEvent(slug);
-  }
-
-  ngOnDestroy(): void {
-    this.stopTimer();
   }
 
   private loadEvent(idOrSlug: string): void {
@@ -256,17 +304,59 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     this.selectedSeats.set(seats);
   }
 
+  updateStandingCount(tierId: string, delta: number): void {
+    const current = { ...this.standingCounts() };
+    const val = (current[tierId] || 0) + delta;
+    if (val <= 0) {
+      delete current[tierId];
+    } else {
+      const totalOther = this.selectedSeats().length + Object.entries(current).filter(([k]) => k !== tierId).reduce((s, [, v]) => s + v, 0);
+      if (totalOther + val > 10) {
+        alert('Mỗi lần đặt vé chỉ được chọn tối đa 10 vé để chống đầu cơ vé.');
+        return;
+      }
+      current[tierId] = val;
+    }
+    this.standingCounts.set(current);
+  }
+
+  getSelectedStandingList(): Array<{ tierId: string; tierName: string; quantity: number; price: number }> {
+    const ev = this.event();
+    if (!ev) return [];
+    const list: Array<{ tierId: string; tierName: string; quantity: number; price: number }> = [];
+    for (const [tId, qty] of Object.entries(this.standingCounts())) {
+      const tier = ev.ticketTiers.find(t => t.id === tId);
+      if (tier && qty > 0) {
+        list.push({
+          tierId: tId,
+          tierName: tier.name,
+          quantity: qty,
+          price: tier.price
+        });
+      }
+    }
+    return list;
+  }
+
   onReserveSeats(): void {
     const ev = this.event();
     const selected = this.selectedSeats();
-    if (!ev || selected.length === 0 || this.customerForm.invalid) return;
+    const totalCount = this.totalTicketsCount();
+
+    if (!ev || totalCount === 0 || this.customerForm.invalid) return;
 
     this.reserving.set(true);
     const formVal = this.customerForm.getRawValue();
 
+    const standingPayload = Object.entries(this.standingCounts()).map(([tierId, qty]) => ({
+      ticketTierId: tierId,
+      quantity: qty
+    }));
+
     const body = {
       eventId: ev.id,
       seatIds: selected.map(s => s.id),
+      standingTickets: standingPayload,
       customerName: formVal.name || '',
       customerEmail: formVal.email || '',
       customerPhone: formVal.phone || ''
@@ -281,79 +371,9 @@ export class EventDetailComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.reserving.set(false);
-        alert(err.message || 'Không thể giữ chỗ. Ghế có thể đã bị người khác chọn.');
+        alert(err.message || 'Không thể giữ chỗ. Ghế hoặc vé đứng có thể đã hết.');
         this.loadEvent(ev.slug);
       }
     });
-  }
-
-  private startTimer(seconds: number): void {
-    this.stopTimer();
-    this.secondsLeft.set(seconds);
-    this.timerInterval = window.setInterval(() => {
-      const left = this.secondsLeft() - 1;
-      if (left <= 0) {
-        this.stopTimer();
-        const currentRes = this.reservation();
-        this.reservation.set(null);
-        if (currentRes?.orderCode) {
-          this.api.delete(`orders/${currentRes.orderCode}/cancel`).subscribe();
-        }
-        alert('Hết thời gian giữ chỗ (5 phút). Ghế đã được giải phóng trên hệ thống.');
-        if (this.event()) this.loadEvent(this.event()!.slug);
-      } else {
-        this.secondsLeft.set(left);
-      }
-    }, 1000);
-  }
-
-  private stopTimer(): void {
-    if (this.timerInterval !== null) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
-  }
-
-  onSimulatePaymentSuccess(): void {
-    const res = this.reservation();
-    if (!res) return;
-
-    this.paying.set(true);
-    this.api.post('payments/simulate', {
-      orderId: res.orderId,
-      orderCode: res.orderCode,
-      success: true
-    }).subscribe({
-      next: () => {
-        this.paying.set(false);
-        this.stopTimer();
-        this.reservation.set(null);
-        alert('Thanh toán thành công! Vé điện tử (E-ticket) có mã QR ký số HMAC đã được khởi tạo.');
-        this.router.navigate(['/my-tickets']);
-      },
-      error: err => {
-        this.paying.set(false);
-        alert(err.message || 'Lỗi xử lý thanh toán.');
-      }
-    });
-  }
-
-  onCancelReservation(): void {
-    const res = this.reservation();
-    this.stopTimer();
-    this.reservation.set(null);
-
-    if (res?.orderCode) {
-      this.api.delete(`orders/${res.orderCode}/cancel`).subscribe({
-        next: () => {
-          if (this.event()) this.loadEvent(this.event()!.slug);
-        },
-        error: () => {
-          if (this.event()) this.loadEvent(this.event()!.slug);
-        }
-      });
-    } else {
-      if (this.event()) this.loadEvent(this.event()!.slug);
-    }
   }
 }

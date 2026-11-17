@@ -106,7 +106,6 @@ export class SeatMapComponent {
   @Output() selectionChange = new EventEmitter<SeatItem[]>();
 
   readonly selectedSeatIds = signal<Set<string>>(new Set());
-  readonly rowWidth = signal(650);
 
   readonly seatRows = computed(() => {
     const rowsRecord: Record<string, SeatItem[]> = {};
@@ -125,18 +124,20 @@ export class SeatMapComponent {
 
     const sortedRowNames = Object.keys(rowsRecord).sort();
     let currentY = 20;
+    const startX = 65;
+    const spacing = 50;
 
     for (const rowName of sortedRowNames) {
       const seatsInRow = rowsRecord[rowName];
       seatsInRow.sort((a, b) => a.seatNumber.localeCompare(b.seatNumber));
 
-      const startX = 65;
-      const spacing = 52;
-
-      const positionedSeats = seatsInRow.map((s, idx) => ({
-        ...s,
-        x: startX + idx * spacing
-      }));
+      const positionedSeats = seatsInRow.map((s, idx) => {
+        const col = parseInt(s.seatNumber, 10) || (idx + 1);
+        return {
+          ...s,
+          x: startX + (col - 1) * spacing
+        };
+      });
 
       result.push({
         rowName,
@@ -148,6 +149,15 @@ export class SeatMapComponent {
     }
 
     return result;
+  });
+
+  readonly rowWidth = computed(() => {
+    let maxCol = 10;
+    for (const s of this.seats) {
+      const num = parseInt(s.seatNumber, 10);
+      if (!isNaN(num) && num > maxCol) maxCol = num;
+    }
+    return Math.max(maxCol * 50 + 130, 650);
   });
 
   readonly svgViewBox = computed(() => {

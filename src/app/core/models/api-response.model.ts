@@ -12,6 +12,18 @@ export enum UserRole {
   Customer = 4,
   VenueOwner = 5
 }
+export enum TicketingMode {
+  SeatedOnly = 1,
+  StandingOnly = 2,
+  Hybrid = 3
+}
+export enum VenueType {
+  SeatedOnly = 1,
+  StandingOnly = 2,
+  Hybrid = 3
+}
+
+
 
 export interface CurrentUser {
   userId: string;
