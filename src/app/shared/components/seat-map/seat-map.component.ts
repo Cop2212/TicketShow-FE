@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+import { Component, EventEmitter, Output, computed, effect, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface SeatItem {
@@ -189,16 +189,41 @@ export interface SeatItem {
   `
 })
 export class SeatMapComponent {
-  @Input({ required: true }) seats: SeatItem[] = [];
+  readonly seats = input<SeatItem[]>([]);
   @Output() selectionChange = new EventEmitter<SeatItem[]>();
 
   readonly selectedSeatIds = signal<Set<string>>(new Set());
   readonly hoveredSeat = signal<SeatItem | null>(null);
   readonly zoomLevel = signal<number>(1);
 
+  constructor() {
+    // Automatically deselect any seat that gets locked or sold in real-time
+    effect(() => {
+      const currentSeats = this.seats();
+      const selected = this.selectedSeatIds();
+      if (selected.size === 0) return;
+
+      let changed = false;
+      const updated = new Set(selected);
+      for (const id of selected) {
+        const s = currentSeats.find(item => item.id === id);
+        if (s && s.status !== 'Available') {
+          updated.delete(id);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        this.selectedSeatIds.set(updated);
+        const selectedList = currentSeats.filter(s => updated.has(s.id));
+        this.selectionChange.emit(selectedList);
+      }
+    }, { allowSignalWrites: true });
+  }
+
   readonly seatRows = computed(() => {
     const rowsRecord: Record<string, SeatItem[]> = {};
-    for (const seat of this.seats) {
+    for (const seat of this.seats()) {
       if (!rowsRecord[seat.rowName]) {
         rowsRecord[seat.rowName] = [];
       }
@@ -242,7 +267,7 @@ export class SeatMapComponent {
 
   readonly rowWidth = computed(() => {
     let maxCol = 10;
-    for (const s of this.seats) {
+    for (const s of this.seats()) {
       const num = parseInt(s.seatNumber, 10);
       if (!isNaN(num) && num > maxCol) maxCol = num;
     }
@@ -294,7 +319,7 @@ export class SeatMapComponent {
     }
 
     this.selectedSeatIds.set(current);
-    const selectedList = this.seats.filter(s => current.has(s.id));
+    const selectedList = this.seats().filter(s => current.has(s.id));
     this.selectionChange.emit(selectedList);
   }
 

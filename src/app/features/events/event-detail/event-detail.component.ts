@@ -1,9 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { SignalRService } from '../../../core/services/signalr.service';
 import { SeatItem, SeatMapComponent } from '../../../shared/components/seat-map/seat-map.component';
 
 interface EventDetail {
@@ -60,12 +62,17 @@ interface ReservationResult {
             <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/60 to-transparent"></div>
 
             <div class="absolute bottom-6 left-6 right-6 space-y-3 z-10">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40 shadow-glow-emerald">
                   <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse"></span>
                   ĐANG MỞ BÁN VÉ CHÍNH THỨC
                 </span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-300 bg-canvas-card/90 border border-white/10">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-canvas-card/90 border transition-all duration-300"
+                      [ngClass]="realTimeStatus() === 'Connected' ? 'text-brand-cyan border-brand-cyan/40 shadow-glow-cyan' : 'text-slate-400 border-white/10'">
+                  <span class="w-2 h-2 rounded-full" [ngClass]="realTimeStatus() === 'Connected' ? 'bg-brand-cyan animate-pulse' : 'bg-slate-500'"></span>
+                  {{ realTimeStatus() === 'Connected' ? 'SIGNALR LIVE 60FPS' : 'KẾT NỐI SƠ ĐỒ...' }}
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-300 bg-canvas-card/90 border border-white/10 hidden sm:inline-block">
                   Chống bán khống (Redis Atomic)
                 </span>
               </div>
@@ -273,12 +280,16 @@ interface ReservationResult {
     </div>
   `
 })
-export class EventDetailComponent implements OnInit {
+export class EventDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+  private readonly signalR = inject(SignalRService);
+
+  readonly realTimeStatus = signal<'Connected' | 'Connecting' | 'Disconnected' | 'Reconnecting'>('Disconnected');
+  private readonly subs: Subscription[] = [];
 
   readonly activeHybridTab = signal<'standing' | 'seated'>('standing');
   readonly loading = signal(true);
@@ -319,6 +330,63 @@ export class EventDetailComponent implements OnInit {
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug') || 'live-concert-ha-noi-2026';
     this.loadEvent(slug);
+
+    this.subs.push(
+      this.signalR.connectionState$.subscribe(status => {
+        this.realTimeStatus.set(status);
+      }),
+
+      // Real-time 2D Seat Map Sync via SignalR
+      this.signalR.seatStatusChanged$.subscribe(update => {
+        const ev = this.event();
+        if (!ev || ev.id.toLowerCase() !== update.eventId.toLowerCase()) return;
+
+        const targetIds = new Set(update.seatIds.map(id => id.toLowerCase()));
+        const updatedSeats = ev.seats.map(seat => {
+          if (targetIds.has(seat.id.toLowerCase())) {
+            return {
+              ...seat,
+              status: update.status
+            };
+          }
+          return seat;
+        });
+
+        this.event.set({
+          ...ev,
+          seats: updatedSeats
+        });
+      }),
+
+      // Real-time standing ticket quota sync
+      this.signalR.standingQuotaChanged$.subscribe(update => {
+        const ev = this.event();
+        if (!ev || ev.id.toLowerCase() !== update.eventId.toLowerCase()) return;
+
+        const updatedTiers = ev.ticketTiers.map(tier => {
+          if (tier.id.toLowerCase() === update.ticketTierId.toLowerCase()) {
+            return {
+              ...tier,
+              soldQuantity: Math.max(0, tier.totalQuantity - update.remainingQuota)
+            };
+          }
+          return tier;
+        });
+
+        this.event.set({
+          ...ev,
+          ticketTiers: updatedTiers
+        });
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    const ev = this.event();
+    if (ev) {
+      this.signalR.leaveEvent(ev.id);
+    }
+    this.subs.forEach(s => s.unsubscribe());
   }
 
   private loadEvent(idOrSlug: string): void {
@@ -328,6 +396,7 @@ export class EventDetailComponent implements OnInit {
         this.loading.set(false);
         if (res.success && res.data) {
           this.event.set(res.data);
+          this.signalR.joinEvent(res.data.id);
         }
       },
       error: () => {
