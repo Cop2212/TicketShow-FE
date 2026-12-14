@@ -135,3 +135,41 @@ body {
     box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
   }
 }
+
+/* Global accessible keyboard focus indicators */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #00f0ff;
+  outline-offset: 2px;
+}
+
+/* Clean E-Ticket Print Stylesheet */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ticket-pass-card.print-target {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px dashed #334155 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    max-width: 640px;
+    margin: 0 auto !important;
+  }
+
+  .ticket-pass-card.print-target * {
+    color: #0f172a !important;
+    text-shadow: none !important;
+  }
+}

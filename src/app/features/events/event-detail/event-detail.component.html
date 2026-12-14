@@ -1,0 +1,157 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+  @if (loading()) {
+    <app-loading-state message="Đang tải thông tin sự kiện..." />
+  } @else if (loadError()) {
+    <app-error-state
+      title="Không thể tải chi tiết sự kiện"
+      [message]="loadError()!"
+      (retry)="retryLoad()" />
+  } @else {
+    @if (event(); as ev) {
+    <!-- Cinematic Hero Banner Card -->
+    <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-canvas-card shadow-2xl">
+      <div class="h-72 sm:h-96 w-full relative">
+        <img [src]="ev.bannerUrl || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200'"
+             class="w-full h-full object-cover filter contrast-105" alt="Banner" />
+        <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/60 to-transparent"></div>
+
+        <div class="absolute bottom-6 left-6 right-6 space-y-3 z-10">
+          <div class="flex items-center gap-2 flex-wrap">
+            @switch (ev.status) {
+              @case (EventStatus.Published) {
+                <app-status-badge label="Đang Mở Bán Chính Thức" tone="emerald" [pulse]="true" />
+              }
+              @case (EventStatus.Closed) {
+                <app-status-badge label="Đã Đóng Cổng Bán Vé" tone="coral" />
+              }
+              @case (EventStatus.Finished) {
+                <app-status-badge label="Sự Kiện Đã Kết Thúc" tone="slate" />
+              }
+              @case (EventStatus.Cancelled) {
+                <app-status-badge label="Sự Kiện Đã Bị Hủy" tone="coral" />
+              }
+              @default {
+                <app-status-badge label="Chưa Mở Bán" tone="amber" />
+              }
+            }
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-canvas-card/90 border transition-all duration-300"
+                  [ngClass]="realTimeStatus() === 'Connected' ? 'text-brand-cyan border-brand-cyan/40 shadow-glow-cyan' : 'text-slate-400 border-white/10'">
+              <span class="w-2 h-2 rounded-full" [ngClass]="realTimeStatus() === 'Connected' ? 'bg-brand-cyan animate-pulse' : 'bg-slate-500'"></span>
+              {{ realTimeStatus() === 'Connected' ? 'SIGNALR LIVE 60FPS' : (realTimeStatus() === 'Disconnected' ? 'MẤT KẾT NỐI REALTIME' : 'KẾT NỐI SƠ ĐỒ...') }}
+            </span>
+            @if (realTimeStatus() === 'Disconnected') {
+              <button
+                type="button"
+                (click)="reconnectRealtime()"
+                class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-amber/15 text-brand-amber border border-brand-amber/40 hover:bg-brand-amber/25 transition">
+                🔄 Kết nối lại
+              </button>
+            }
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-300 bg-canvas-card/90 border border-white/10 hidden sm:inline-block">
+              Chống bán khống (Redis Atomic)
+            </span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight drop-shadow-md">
+            {{ ev.title }}
+          </h1>
+
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm text-slate-300 font-medium pt-1">
+            <span class="flex items-center gap-2">
+              <span class="text-brand-cyan">📍</span>
+              <span>{{ ev.venueName }}</span>
+            </span>
+            <span class="flex items-center gap-2">
+              <span class="text-brand-blue">📅</span>
+              <span>{{ ev.startTime | date:'HH:mm • EEEE, dd/MM/yyyy' }}</span>
+            </span>
+            @if (ev.venueAddress) {
+              <span class="text-slate-400 text-xs hidden sm:inline">({{ ev.venueAddress }})</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (ev.description) {
+        <div class="px-6 py-4 border-t border-white/10 bg-canvas-card/90">
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">{{ ev.description }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- Main Booking Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left 2 cols: Standing Selector & 2D SVG Seat Map -->
+      <div class="lg:col-span-2 space-y-6">
+        @if (ev.ticketingMode === TicketingMode.Hybrid) {
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 glass-panel rounded-2xl border border-white/10">
+            <button type="button" (click)="activeHybridTab.set('standing')"
+              class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-150 flex items-center justify-center gap-2"
+              [ngClass]="activeHybridTab() === 'standing' ? 'bg-gradient-to-r from-brand-cyan to-brand-blue text-canvas shadow-glow-cyan' : 'text-slate-400 hover:text-white hover:bg-white/5'">
+              <span>🟢</span>
+              <span>1. Khu Sân Cỏ Fanzone (Vé đứng)</span>
+            </button>
+            <button type="button" (click)="activeHybridTab.set('seated')"
+              class="flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-150 flex items-center justify-center gap-2"
+              [ngClass]="activeHybridTab() === 'seated' ? 'bg-gradient-to-r from-brand-cyan to-brand-blue text-canvas shadow-glow-cyan' : 'text-slate-400 hover:text-white hover:bg-white/5'">
+              <span>🔵</span>
+              <span>2. Khán Đài Khách Ngồi (Ghế 2D)</span>
+            </button>
+          </div>
+        }
+
+        @if (ev.ticketingMode === TicketingMode.StandingOnly || ev.ticketingMode === TicketingMode.Hybrid) {
+          <div [class.hidden]="ev.ticketingMode === TicketingMode.Hybrid && activeHybridTab() !== 'standing'">
+            <app-standing-tier-selector
+              [tiers]="standingTiers()"
+              [ticketingMode]="ev.ticketingMode"
+              [standingCounts]="standingCounts()"
+              [canBook]="isBookable()"
+              (quantityChanged)="onStandingQuantityChange($event)" />
+          </div>
+        }
+
+        @if (ev.ticketingMode !== TicketingMode.StandingOnly) {
+          <div [class.hidden]="ev.ticketingMode === TicketingMode.Hybrid && activeHybridTab() !== 'seated'">
+            <app-seat-map
+              [seats]="ev.seats"
+              [maxSelectable]="maxSeatsSelectable()"
+              [canBook]="isBookable()"
+              [blockedReason]="bookingBlockedReason()"
+              (selectionChange)="onSeatsSelected($event)" />
+          </div>
+        }
+      </div>
+
+      <!-- Right col: Order Summary & Form -->
+      <div>
+        <app-order-summary-card
+          [selectedSeats]="selectedSeats()"
+          [selectedStandingList]="selectedStandingList()"
+          [totalTicketsCount]="totalTicketsCount()"
+          [totalPrice]="totalPrice()"
+          [reserving]="reserving()"
+          [canBook]="isBookable()"
+          [blockedReason]="bookingBlockedReason()"
+          [customerForm]="customerForm"
+          (seatRemoved)="onRemoveSeat($event)"
+          (standingRemoved)="onRemoveStandingTier($event)"
+          (reserveClicked)="onReserveSeats()" />
+      </div>
+    </div>
+    } @else {
+      <div class="py-20 text-center glass-panel rounded-3xl p-10 max-w-lg mx-auto space-y-5 border border-white/10">
+        <span class="text-5xl block">🎫</span>
+        <div class="space-y-2">
+          <h2 class="text-xl font-black text-white">Không Tìm Thấy Sự Kiện</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Sự kiện này không tồn tại, đã kết thúc hoặc đường dẫn không chính xác.
+          </p>
+        </div>
+        <a routerLink="/" class="btn-primary-glow inline-block px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider">
+          ← Quay Về Trang Chủ
+        </a>
+      </div>
+    }
+  }
+</div>

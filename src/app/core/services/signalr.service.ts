@@ -16,18 +16,42 @@ export interface StandingQuotaUpdate {
   remainingQuota: number;
 }
 
+interface RawSignalRSeatPayload {
+  eventId?: string;
+  EventId?: string;
+  seatIds?: string[];
+  SeatIds?: string[];
+  status?: 'Available' | 'Locked' | 'Sold';
+  Status?: 'Available' | 'Locked' | 'Sold';
+  remainingSeconds?: number;
+  RemainingSeconds?: number;
+}
+
+interface RawSignalRQuotaPayload {
+  eventId?: string;
+  EventId?: string;
+  ticketTierId?: string;
+  TicketTierId?: string;
+  remainingQuota?: number;
+  RemainingQuota?: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class SignalRService implements OnDestroy {
   private hubConnection: signalR.HubConnection | null = null;
   private currentEventId: string | null = null;
+  private connectPromise: Promise<void> | null = null;
 
   private readonly seatStatusChangedSubject = new Subject<SeatStatusUpdate>();
   readonly seatStatusChanged$: Observable<SeatStatusUpdate> = this.seatStatusChangedSubject.asObservable();
 
   private readonly standingQuotaChangedSubject = new Subject<StandingQuotaUpdate>();
   readonly standingQuotaChanged$: Observable<StandingQuotaUpdate> = this.standingQuotaChangedSubject.asObservable();
+
+  private readonly reconnectedSubject = new Subject<void>();
+  readonly reconnected$: Observable<void> = this.reconnectedSubject.asObservable();
 
   private readonly connectionStateSubject = new BehaviorSubject<'Connected' | 'Connecting' | 'Disconnected' | 'Reconnecting'>('Disconnected');
   readonly connectionState$: Observable<'Connected' | 'Connecting' | 'Disconnected' | 'Reconnecting'> = this.connectionStateSubject.asObservable();
@@ -48,19 +72,19 @@ export class SignalRService implements OnDestroy {
       .configureLogging(signalR.LogLevel.Warning)
       .build();
 
-    this.hubConnection.on('SeatStatusChanged', (payload: any) => {
+    this.hubConnection.on('SeatStatusChanged', (payload: RawSignalRSeatPayload) => {
       this.seatStatusChangedSubject.next({
-        eventId: payload.eventId || payload.EventId,
+        eventId: payload.eventId || payload.EventId || '',
         seatIds: payload.seatIds || payload.SeatIds || [],
-        status: payload.status || payload.Status,
+        status: payload.status || payload.Status || 'Available',
         remainingSeconds: payload.remainingSeconds ?? payload.RemainingSeconds ?? 0
       });
     });
 
-    this.hubConnection.on('StandingQuotaChanged', (payload: any) => {
+    this.hubConnection.on('StandingQuotaChanged', (payload: RawSignalRQuotaPayload) => {
       this.standingQuotaChangedSubject.next({
-        eventId: payload.eventId || payload.EventId,
-        ticketTierId: payload.ticketTierId || payload.TicketTierId,
+        eventId: payload.eventId || payload.EventId || '',
+        ticketTierId: payload.ticketTierId || payload.TicketTierId || '',
         remainingQuota: payload.remainingQuota ?? payload.RemainingQuota ?? 0
       });
     });
@@ -69,11 +93,12 @@ export class SignalRService implements OnDestroy {
       this.connectionStateSubject.next('Reconnecting');
     });
 
-    this.hubConnection.onreconnected(() => {
+    this.hubConnection.onreconnected(async () => {
       this.connectionStateSubject.next('Connected');
       if (this.currentEventId) {
-        this.joinEvent(this.currentEventId);
+        await this.joinEvent(this.currentEventId);
       }
+      this.reconnectedSubject.next();
     });
 
     this.hubConnection.onclose(() => {
@@ -81,28 +106,53 @@ export class SignalRService implements OnDestroy {
     });
   }
 
+  async reconnect(): Promise<void> {
+    await this.startConnection();
+    if (this.hubConnection?.state === signalR.HubConnectionState.Connected && this.currentEventId) {
+      await this.joinEvent(this.currentEventId);
+      this.reconnectedSubject.next();
+    }
+  }
+
   async startConnection(): Promise<void> {
     if (!this.hubConnection) {
       this.initHubConnection();
     }
 
-    if (this.hubConnection?.state === signalR.HubConnectionState.Connected) {
+    const state = this.hubConnection?.state;
+    if (state === signalR.HubConnectionState.Connected) {
       return;
     }
 
-    try {
-      this.connectionStateSubject.next('Connecting');
-      await this.hubConnection?.start();
-      this.connectionStateSubject.next('Connected');
-    } catch (err) {
-      this.connectionStateSubject.next('Disconnected');
-      console.warn('SignalR Hub Connection error, will retry on demand:', err);
+    if (this.connectPromise) {
+      return this.connectPromise;
     }
+
+    if (state === signalR.HubConnectionState.Connecting || state === signalR.HubConnectionState.Reconnecting) {
+      return;
+    }
+
+    this.connectPromise = (async () => {
+      try {
+        this.connectionStateSubject.next('Connecting');
+        await this.hubConnection?.start();
+        this.connectionStateSubject.next('Connected');
+      } catch (err) {
+        this.connectionStateSubject.next('Disconnected');
+        console.warn('SignalR Hub Connection error, will retry on demand:', err);
+      } finally {
+        this.connectPromise = null;
+      }
+    })();
+
+    return this.connectPromise;
   }
 
   async joinEvent(eventId: string): Promise<void> {
     this.currentEventId = eventId;
     await this.startConnection();
+
+    if (this.currentEventId !== eventId) return;
 
     if (this.hubConnection?.state === signalR.HubConnectionState.Connected) {
       try {

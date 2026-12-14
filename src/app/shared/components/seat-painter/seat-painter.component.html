@@ -1,0 +1,105 @@
+<div class="p-4 glass-panel rounded-2xl space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+    <div>
+      <h4 class="text-white font-black text-xs flex items-center gap-1.5 uppercase tracking-wider">
+        <span>🎨</span>
+        <span>Interactive Seat Painter — Tô màu phân khu ghế</span>
+      </h4>
+      <p class="text-[10px] text-slate-400">Giữ chuột và kéo ngang các ghế để tô nhanh (VIP / Standard / Lối đi).</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 bg-canvas px-2.5 py-1.5 rounded-xl border border-white/10">
+        <span class="text-[10px] text-slate-400 font-bold">Số hàng:</span>
+        <input
+          type="number"
+          [ngModel]="gridRowsCount()"
+          (ngModelChange)="onRowsChange($event)"
+          min="1"
+          max="26"
+          aria-label="Số hàng ghế"
+          class="w-12 bg-transparent text-brand-cyan font-black text-center text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-cyan rounded" />
+      </div>
+      <div class="flex items-center gap-1.5 bg-canvas px-2.5 py-1.5 rounded-xl border border-white/10">
+        <span class="text-[10px] text-slate-400 font-bold">Ghế/hàng:</span>
+        <input
+          type="number"
+          [ngModel]="gridColsCount()"
+          (ngModelChange)="onColsChange($event)"
+          min="4"
+          max="30"
+          aria-label="Số ghế mỗi hàng"
+          class="w-12 bg-transparent text-brand-cyan font-black text-center text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-cyan rounded" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Brush Palette & Stage Presets -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5">
+      <button type="button" (click)="currentBrush.set('VIP Zone')"
+        class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
+        [ngClass]="currentBrush() === 'VIP Zone' ? 'bg-brand-cyan text-canvas border-brand-cyan shadow-glow-cyan' : 'btn-glass'">
+        💎 Cọ VIP ({{ vipSeatsCount() }})
+      </button>
+      <button type="button" (click)="currentBrush.set('Standard Zone')"
+        class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
+        [ngClass]="currentBrush() === 'Standard Zone' ? 'bg-brand-blue text-white border-brand-blue' : 'btn-glass'">
+        🔵 Cọ Standard ({{ stdSeatsCount() }})
+      </button>
+      <button type="button" (click)="currentBrush.set('Space')"
+        class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
+        [ngClass]="currentBrush() === 'Space' ? 'bg-slate-600 text-white border-slate-500' : 'btn-glass'">
+        ⬜ Xóa / Lối đi ({{ spaceSeatsCount() }})
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" (click)="applyPreset('theater')" class="btn-glass px-2.5 py-1 rounded-lg text-[10px] font-bold">🎭 Nhà hát</button>
+      <button type="button" (click)="applyPreset('arena')" class="btn-glass px-2.5 py-1 rounded-lg text-[10px] font-bold">🏟️ Arena 3 khối</button>
+      <button type="button" (click)="applyPreset('catwalk')" class="btn-glass px-2.5 py-1 rounded-lg text-[10px] font-bold">💃 Catwalk</button>
+      <button type="button" (click)="applyPreset('acoustic')" class="btn-glass px-2.5 py-1 rounded-lg text-[10px] font-bold">🎸 Phòng trà</button>
+      <button type="button" (click)="resetAllToStandard()" class="btn-danger-glow px-2.5 py-1 rounded-lg text-[10px] font-bold">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Stage Bar -->
+  <div class="w-2/3 mx-auto py-1.5 rounded-b-2xl bg-brand-cyan/15 border-b-2 border-x border-brand-cyan/60 text-center text-[10px] font-black tracking-[0.2em] text-brand-cyan uppercase">
+    SÂN KHẤU TRÌNH DIỄN (MAIN STAGE)
+  </div>
+
+  <!-- Seat Matrix Canvas -->
+  <div class="overflow-x-auto py-2 select-none touch-pan-y" (pointerup)="stopDragging()" (pointerleave)="stopDragging()">
+    <div class="inline-flex flex-col gap-1.5 min-w-full items-center">
+      @for (rowGroup of rowsWithSeats(); track rowGroup.row) {
+        <div class="flex items-center gap-1.5">
+          <span class="w-6 text-center text-[10px] font-black text-brand-cyan font-mono">{{ rowGroup.row }}</span>
+          <div class="flex items-center gap-1">
+            @for (seat of rowGroup.seats; track seat.id) {
+              <button
+                type="button"
+                (click)="paintSeat(seat)"
+                (pointerdown)="startDragging(seat, $event)"
+                (pointerenter)="onSeatMouseEnter(seat)"
+                [title]="seat.id + ' - ' + seat.zone"
+                class="w-7 h-7 rounded-lg text-[9px] font-mono font-bold transition border flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-cyan"
+                [ngClass]="{
+                  'bg-brand-cyan/25 border-brand-cyan text-brand-cyan': seat.zone === 'VIP Zone',
+                  'bg-brand-blue/25 border-brand-blue/70 text-sky-300': seat.zone === 'Standard Zone',
+                  'bg-transparent border-dashed border-white/15 text-slate-600 opacity-40': seat.zone === 'Space'
+                }">
+                {{ seat.zone === 'Space' ? '·' : seat.number }}
+              </button>
+            }
+          </div>
+          <span class="w-6 text-center text-[10px] font-black text-brand-cyan font-mono">{{ rowGroup.row }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between text-[11px] pt-2 border-t border-white/10 text-slate-300">
+    <span>Tổng ghế thương mại khả dụng:</span>
+    <span class="font-black text-brand-emerald font-mono text-sm">{{ sellableCapacity() | number }} ghế</span>
+  </div>
+</div>

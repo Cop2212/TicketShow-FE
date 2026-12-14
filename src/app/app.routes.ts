@@ -1,24 +1,7 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from './core/guards/auth.guard';
-import { UserRole } from './core/models/api-response.model';
+import { authGuard, permissionGuard } from './core/guards/auth.guard';
+import { UserRole } from './core/models';
 import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
-import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
-import { HomeComponent } from './features/home/home.component';
-import { LoginComponent } from './features/auth/login/login.component';
-import { RegisterComponent } from './features/auth/register/register.component';
-import { AdminDashboardComponent } from './features/admin/dashboard/admin-dashboard.component';
-import { AdminEventsComponent } from './features/admin/events/admin-events.component';
-import { AdminCreateEventComponent } from './features/admin/events/admin-create-event.component';
-import { AdminVenuesComponent } from './features/admin/venues/admin-venues.component';
-import { AdminVenueBookingsComponent } from './features/admin/venue-bookings/admin-venue-bookings.component';
-import { AdminOrdersComponent } from './features/admin/orders/admin-orders.component';
-import { AdminUsersComponent } from './features/admin/users/admin-users.component';
-import { AdminRolesComponent } from './features/admin/roles/admin-roles.component';
-import { AdminMenusComponent } from './features/admin/menus/admin-menus.component';
-import { EventDetailComponent } from './features/events/event-detail/event-detail.component';
-import { CheckoutComponent } from './features/checkout/checkout.component';
-import { MyTicketsComponent } from './features/my-tickets/my-tickets.component';
-import { StaffScannerComponent } from './features/staff-scanner/staff-scanner.component';
 
 export const routes: Routes = [
   {
@@ -27,87 +10,51 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: HomeComponent
+        loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
       },
       {
         path: 'events',
-        component: HomeComponent
+        loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
       },
       {
         path: 'events/:slug',
-        component: EventDetailComponent
+        loadComponent: () => import('./features/events/event-detail/event-detail.component').then(m => m.EventDetailComponent)
       },
       {
         path: 'checkout/:orderCode',
-        component: CheckoutComponent
+        loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent)
       },
       {
         path: 'my-tickets',
-        component: MyTicketsComponent
+        loadComponent: () => import('./features/my-tickets/my-tickets.component').then(m => m.MyTicketsComponent)
       },
       {
         path: 'scanner',
-        component: StaffScannerComponent
+        canActivate: [authGuard, permissionGuard([UserRole.Admin, UserRole.Staff, UserRole.Organizer], 'checkin.scan')],
+        loadComponent: () => import('./features/staff-scanner/staff-scanner.component').then(m => m.StaffScannerComponent)
       },
       {
         path: 'auth/login',
-        component: LoginComponent
+        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
       },
       {
         path: 'auth/register',
-        component: RegisterComponent
+        loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
+      },
+      {
+        path: 'not-found',
+        loadComponent: () => import('./features/not-found/not-found.component').then(m => m.NotFoundComponent)
       }
     ]
   },
   {
     path: 'admin',
-    component: AdminLayoutComponent,
-    canActivate: [authGuard, roleGuard([UserRole.Admin, UserRole.Organizer, UserRole.VenueOwner, UserRole.Staff])],
-    children: [
-      {
-        path: '',
-        component: AdminDashboardComponent
-      },
-      {
-        path: 'events',
-        component: AdminEventsComponent
-      },
-      {
-        path: 'events/create',
-        component: AdminCreateEventComponent
-      },
-      {
-        path: 'venues',
-        component: AdminVenuesComponent
-      },
-      {
-        path: 'venue-bookings',
-        component: AdminVenueBookingsComponent
-      },
-      {
-        path: 'orders',
-        component: AdminOrdersComponent
-      },
-      {
-        path: 'scanner',
-        component: StaffScannerComponent
-      },
-      {
-        path: 'users',
-        component: AdminUsersComponent
-      },
-      {
-        path: 'roles',
-        component: AdminRolesComponent
-      },
-      {
-        path: 'menus',
-        component: AdminMenusComponent
-      }
-    ]
+    loadComponent: () => import('./layouts/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
+    canActivate: [authGuard, permissionGuard([UserRole.Admin, UserRole.Organizer, UserRole.VenueOwner, UserRole.Staff])],
+    loadChildren: () => import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES)
   },
   {
     path: '**',
-    redirectTo: ''
+    redirectTo: 'not-found'
   }
 ];

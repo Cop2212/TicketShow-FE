@@ -20,15 +20,16 @@ import { AuthService } from '../../../core/services/auth.service';
         </div>
 
         @if (errorMessage()) {
-          <div class="p-3.5 bg-brand-coral/15 border border-brand-coral/40 text-rose-300 rounded-xl text-xs text-center font-semibold animate-shake">
+          <div class="p-3.5 bg-brand-coral/15 border border-brand-coral/40 text-rose-300 rounded-xl text-xs text-center font-semibold animate-fade-in">
             {{ errorMessage() }}
           </div>
         }
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email</label>
+            <label for="login-email" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email</label>
             <input
+              id="login-email"
               type="email"
               formControlName="email"
               class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
@@ -39,12 +40,22 @@ import { AuthService } from '../../../core/services/auth.service';
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Mật khẩu</label>
-            <input
-              type="password"
-              formControlName="password"
-              class="input-glow w-full px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
-              placeholder="••••••••" />
+            <label for="login-password" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+            <div class="relative">
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                class="input-glow w-full px-4 py-3 pr-12 rounded-xl text-xs text-white placeholder-slate-500 font-medium"
+                placeholder="••••••••" />
+              <button
+                type="button"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-brand-cyan font-bold">
+                {{ showPassword() ? '🙈' : '👁️' }}
+              </button>
+            </div>
             @if (form.get('password')?.touched && form.get('password')?.invalid) {
               <p class="text-[10px] text-brand-coral mt-1 font-semibold">Mật khẩu không được để trống</p>
             }
@@ -52,7 +63,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
           <button
             type="submit"
-            [disabled]="form.invalid || loading()"
+            [disabled]="loading()"
             class="btn-primary-glow w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
             <span>{{ loading() ? 'Đang xác thực...' : 'Đăng Nhập' }}</span>
           </button>
@@ -75,6 +86,7 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(false);
+  readonly showPassword = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
   readonly form = this.fb.group({
@@ -83,7 +95,10 @@ export class LoginComponent {
   });
 
   onSubmit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
     this.loading.set(true);
     this.errorMessage.set(null);
@@ -95,13 +110,18 @@ export class LoginComponent {
       next: res => {
         this.loading.set(false);
         if (res.success) {
-          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
-          this.router.navigateByUrl(returnUrl);
+          const rawReturnUrl = String(this.route.snapshot.queryParams['returnUrl'] || '/');
+          const safeReturnUrl = rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') && !rawReturnUrl.startsWith('/auth/')
+            ? rawReturnUrl
+            : '/';
+          this.router.navigateByUrl(safeReturnUrl);
+        } else {
+          this.errorMessage.set(res.message || 'Email hoặc mật khẩu không chính xác.');
         }
       },
       error: err => {
         this.loading.set(false);
-        this.errorMessage.set(err.message || 'Email hoặc mật khẩu không chính xác.');
+        this.errorMessage.set(err?.message || 'Email hoặc mật khẩu không chính xác.');
       }
     });
   }

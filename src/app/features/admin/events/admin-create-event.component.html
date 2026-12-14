@@ -1,0 +1,303 @@
+<div class="max-w-6xl mx-auto space-y-8 pb-16 animate-fade-in">
+  <!-- Breadcrumb & Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+    <div>
+      <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+        <a routerLink="/admin/events" class="hover:text-brand-cyan transition font-semibold">Quản lý Show diễn</a>
+        <span>/</span>
+        <span class="text-slate-200">Tạo Show diễn mới</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">Xuất Bản Show & Cấu Hình Giá Vé</h1>
+      <p class="text-xs text-slate-400 mt-1">Chọn địa điểm tổ chức để tự động nạp sơ đồ ghế Master và định giá từng phân khu</p>
+    </div>
+
+    <a routerLink="/admin/events" class="btn-glass px-4 py-2 text-xs font-bold rounded-xl text-slate-300 hover:text-white flex items-center gap-1.5">
+      <span>←</span>
+      <span>Danh Sách Show</span>
+    </a>
+  </div>
+
+  <!-- Main Form Grid -->
+  <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left: Steps 1-5 (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+      <!-- Step 1: Venue Selection -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
+            <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">1</span>
+            <span>Chọn Địa Điểm Tổ Chức (Venue) *</span>
+          </h2>
+          @if (venues().length === 0 && !loadingVenues()) {
+            <span class="text-[11px] text-brand-amber font-bold">Chưa có địa điểm nào trên sàn</span>
+          }
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <div>
+            <label for="ev-venue" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Cơ sở / Hội trường mặt bằng *</label>
+            <select id="ev-venue" formControlName="venueId" (change)="onVenueSelectChange()"
+              class="input-glow w-full px-3.5 py-2.5 rounded-xl text-white text-xs bg-canvas-card font-medium">
+              <option value="">-- Bấm để chọn địa điểm tổ chức có sẵn --</option>
+              @for (v of venues(); track v.id) {
+                <option [value]="v.id">{{ v.name }} ({{ v.city }} - Sức chứa: {{ v.totalCapacity }} chỗ)</option>
+              }
+            </select>
+            @if (eventForm.get('venueId')?.invalid && eventForm.get('venueId')?.touched) {
+              <p class="text-[10px] text-brand-coral mt-1 font-semibold">Vui lòng chọn địa điểm tổ chức sự kiện.</p>
+            }
+          </div>
+
+          @if (selectedVenue(); as sv) {
+            <div class="p-4 bg-canvas-surface border border-brand-cyan/30 rounded-2xl space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-brand-cyan text-sm">{{ sv.name }}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/30">
+                  ĐÃ LIÊN KẾT MASTER
+                </span>
+              </div>
+              <p class="text-slate-300">📍 {{ sv.address }}, {{ sv.city }}</p>
+              <div class="flex flex-wrap gap-2 pt-1 text-[11px]">
+                <span class="px-2.5 py-1 rounded-xl bg-canvas-card border border-white/10 text-brand-cyan font-bold">
+                  Ghế ngồi thiết kế: <strong>{{ sv.seatedCapacity || sv.totalCapacity }}</strong> chỗ
+                </span>
+                @if ((sv.standingCapacity || 0) > 0) {
+                  <span class="px-2.5 py-1 rounded-xl bg-canvas-card border border-white/10 text-brand-blue font-bold">
+                    Hạn mức vé đứng (PCCC): <strong>{{ sv.standingCapacity }}</strong> người
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Step 2: Ticketing Mode -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
+        <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
+          <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">2</span>
+          <span>Chọn Mô Hình Bán Vé của Show *</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
+            [ngClass]="{
+              'border-brand-cyan bg-brand-cyan/10 shadow-glow-cyan': currentTicketingMode() === TicketingMode.SeatedOnly,
+              'border-white/10 bg-canvas-card/60 hover:border-white/20': currentTicketingMode() !== TicketingMode.SeatedOnly && isModeSupported(TicketingMode.SeatedOnly),
+              'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(TicketingMode.SeatedOnly)
+            }">
+            <div class="flex items-start justify-between">
+              <span class="text-2xl">🎭</span>
+              <input type="radio" formControlName="ticketingMode" [value]="TicketingMode.SeatedOnly"
+                [attr.disabled]="!isModeSupported(TicketingMode.SeatedOnly) ? '' : null" class="accent-brand-cyan" />
+            </div>
+            <div>
+              <p class="font-black text-white text-xs">Thuần Ghế Ngồi</p>
+              <p class="text-[10px] text-slate-400 mt-1">Khách chọn ghế trên sơ đồ 2D.</p>
+              @if (!isModeSupported(TicketingMode.SeatedOnly)) {
+                <span class="inline-block mt-1.5 text-[10px] font-bold text-brand-coral">🔒 Không hỗ trợ</span>
+              }
+            </div>
+          </label>
+
+          <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
+            [ngClass]="{
+              'border-brand-blue bg-brand-blue/10 shadow-glow-blue': currentTicketingMode() === TicketingMode.StandingOnly,
+              'border-white/10 bg-canvas-card/60 hover:border-white/20': currentTicketingMode() !== TicketingMode.StandingOnly && isModeSupported(TicketingMode.StandingOnly),
+              'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(TicketingMode.StandingOnly)
+            }">
+            <div class="flex items-start justify-between">
+              <span class="text-2xl">🎸</span>
+              <input type="radio" formControlName="ticketingMode" [value]="TicketingMode.StandingOnly"
+                [attr.disabled]="!isModeSupported(TicketingMode.StandingOnly) ? '' : null" class="accent-brand-blue" />
+            </div>
+            <div>
+              <p class="font-black text-white text-xs">Thuần Vé Đứng</p>
+              <p class="text-[10px] text-slate-400 mt-1">EDM/Rock show. Mua vé (+/-).</p>
+              @if (!isModeSupported(TicketingMode.StandingOnly)) {
+                <span class="inline-block mt-1.5 text-[10px] font-bold text-brand-coral">🔒 Không hỗ trợ</span>
+              }
+            </div>
+          </label>
+
+          <label class="p-4 rounded-2xl cursor-pointer transition flex flex-col justify-between space-y-3 border"
+            [ngClass]="{
+              'border-brand-emerald bg-brand-emerald/10 shadow-glow-emerald': currentTicketingMode() === TicketingMode.Hybrid,
+              'border-white/10 bg-canvas-card/60 hover:border-white/20': currentTicketingMode() !== TicketingMode.Hybrid && isModeSupported(TicketingMode.Hybrid),
+              'opacity-40 pointer-events-none bg-canvas-card/30': !isModeSupported(TicketingMode.Hybrid)
+            }">
+            <div class="flex items-start justify-between">
+              <span class="text-2xl">🏟️</span>
+              <input type="radio" formControlName="ticketingMode" [value]="TicketingMode.Hybrid"
+                [attr.disabled]="!isModeSupported(TicketingMode.Hybrid) ? '' : null" class="accent-brand-emerald" />
+            </div>
+            <div>
+              <p class="font-black text-white text-xs">Hỗn Hợp SVĐ</p>
+              <p class="text-[10px] text-slate-400 mt-1">Sân cỏ đứng + Khán đài ngồi.</p>
+              @if (!isModeSupported(TicketingMode.Hybrid)) {
+                <span class="inline-block mt-1.5 text-[10px] font-bold text-brand-coral">🔒 Không hỗ trợ</span>
+              }
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 3: Show Info -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl text-xs">
+        <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
+          <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">3</span>
+          <span>Thông Tin Chi Tiết Show Diễn</span>
+        </h2>
+
+        <div>
+          <label for="ev-title" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Tên sự kiện / Show diễn *</label>
+          <input id="ev-title" type="text" formControlName="title" class="input-glow w-full px-3.5 py-2.5 rounded-xl font-medium" />
+          @if (eventForm.get('title')?.invalid && eventForm.get('title')?.touched) {
+            <p class="text-[10px] text-brand-coral mt-1 font-semibold">Tên sự kiện không được để trống.</p>
+          }
+        </div>
+        <div class="space-y-2">
+          <label for="ev-banner" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Ảnh Banner quảng bá (URL)</label>
+          <input id="ev-banner" type="text" formControlName="bannerUrl" class="input-glow w-full px-3.5 py-2.5 rounded-xl font-medium" />
+          @if (currentBannerUrl()) {
+            <img [src]="currentBannerUrl()" alt="Xem trước Banner" class="w-full h-32 object-cover rounded-xl border border-white/10" />
+          }
+        </div>
+        <div>
+          <label for="ev-desc" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Mô tả chi tiết</label>
+          <textarea id="ev-desc" formControlName="description" rows="3" class="input-glow w-full px-3.5 py-2.5 rounded-xl font-medium resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ev-start-time" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Bắt đầu biểu diễn *</label>
+            <input id="ev-start-time" type="datetime-local" formControlName="startTime" class="input-glow w-full px-3.5 py-2.5 rounded-xl" />
+          </div>
+          <div>
+            <label for="ev-end-time" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Kết thúc biểu diễn *</label>
+            <input id="ev-end-time" type="datetime-local" formControlName="endTime" class="input-glow w-full px-3.5 py-2.5 rounded-xl" />
+          </div>
+          <div>
+            <label for="ev-sales-start" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Mở bán vé *</label>
+            <input id="ev-sales-start" type="datetime-local" formControlName="salesStartTime" class="input-glow w-full px-3.5 py-2.5 rounded-xl" />
+          </div>
+          <div>
+            <label for="ev-sales-end" class="block text-slate-300 font-bold uppercase tracking-wider text-[11px] mb-1.5">Đóng cổng bán vé *</label>
+            <input id="ev-sales-end" type="datetime-local" formControlName="salesEndTime" class="input-glow w-full px-3.5 py-2.5 rounded-xl" />
+          </div>
+        </div>
+        @if (dateValidationError(); as dErr) {
+          <p class="text-[11px] text-brand-coral font-bold bg-brand-coral/10 border border-brand-coral/30 rounded-xl px-3 py-2">
+            ⚠️ {{ dErr }}
+          </p>
+        }
+      </div>
+
+      <!-- Step 4: Zone Pricing -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
+            <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs flex items-center justify-center font-black">4</span>
+            <span>Định Giá Vé Từng Phân Khu</span>
+          </h2>
+          <span class="text-xs text-brand-cyan font-bold px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/30">
+            {{ zones().length }} phân khu
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          @for (zone of zones(); track zone.name; let idx = $index) {
+            <div class="p-4 bg-canvas-card border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              [style.borderColor]="zone.colorHex + '55'">
+              <div class="flex items-center gap-3">
+                <span class="w-4 h-4 rounded-full shrink-0" [style.backgroundColor]="zone.colorHex"></span>
+                <div>
+                  <p class="font-black text-white text-xs">{{ zone.name }}</p>
+                  <p class="text-[10px] text-slate-400">Hàng: <strong>{{ zone.rows.join(', ') }}</strong> ({{ zone.totalSeats }} vé)</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                @if (zone.isStanding || currentTicketingMode() === TicketingMode.StandingOnly) {
+                  <div class="flex items-center gap-2">
+                    <label [attr.for]="'zone-qty-' + idx" class="text-[11px] text-slate-400 font-bold uppercase shrink-0">Số vé đứng:</label>
+                    <input [id]="'zone-qty-' + idx" type="number" [value]="zone.totalSeats" (input)="onQuantityChange(idx, $event)" min="1" step="50"
+                      class="input-glow w-28 px-3 py-1.5 rounded-xl text-xs font-mono font-black text-right" />
+                  </div>
+                }
+                <div class="flex items-center gap-2">
+                  <label [attr.for]="'zone-price-' + idx" class="text-[11px] text-slate-400 font-bold uppercase shrink-0">Giá bán (₫):</label>
+                  <input [id]="'zone-price-' + idx" type="number" [value]="zone.price" (input)="onPriceChange(idx, $event)" min="1000" step="50000"
+                    class="input-glow w-40 px-3 py-1.5 rounded-xl text-xs font-mono font-black text-right" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Step 5: Publish -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 shadow-2xl">
+        <h2 class="text-sm font-black text-white flex items-center gap-2.5 uppercase tracking-wide">
+          <span class="w-6 h-6 rounded-lg bg-brand-emerald/20 border border-brand-emerald/40 text-brand-emerald text-xs flex items-center justify-center font-black">5</span>
+          <span>Trạng Thái Xuất Bản</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          @if (auth.isAdmin()) {
+            <label class="p-4 rounded-2xl cursor-pointer flex items-center gap-3 border transition"
+              [ngClass]="currentInitialStatus() === EventStatus.Published ? 'border-brand-emerald bg-brand-emerald/10 shadow-glow-emerald' : 'border-white/10 bg-canvas-card/60'">
+              <input type="radio" formControlName="initialStatus" [value]="EventStatus.Published" class="accent-brand-emerald scale-110" />
+              <div>
+                <p class="font-bold text-white">Xuất bản mở bán ngay</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Show lên trang chủ để khách đặt vé</p>
+              </div>
+            </label>
+          }
+
+          <label class="p-4 rounded-2xl cursor-pointer flex items-center gap-3 border transition"
+            [class.sm:col-span-2]="!auth.isAdmin()"
+            [ngClass]="currentInitialStatus() === EventStatus.PendingApproval ? 'border-brand-amber bg-brand-amber/10' : 'border-white/10 bg-canvas-card/60'">
+            <input type="radio" formControlName="initialStatus" [value]="EventStatus.PendingApproval" class="accent-brand-amber scale-110" />
+            <div>
+              <p class="font-bold text-white">Gửi Ban quản trị sàn phê duyệt</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">
+                {{ auth.isAdmin() ? 'Lưu ở trạng thái chờ kiểm tra trước khi mở bán' : 'Chỉ Quản trị viên mới xuất bản trực tiếp; show của Ban tổ chức sẽ gửi duyệt tự động.' }}
+              </p>
+            </div>
+          </label>
+        </div>
+
+        @if ((currentTicketingMode() === TicketingMode.StandingOnly || currentTicketingMode() === TicketingMode.Hybrid) && (selectedVenue()?.standingCapacity || 0) > 0) {
+          <div class="p-4 rounded-2xl border transition mt-3"
+            [ngClass]="isStandingOverCeiling() ? 'bg-rose-950/40 border-brand-coral shadow-glow-coral' : 'bg-canvas-card border-white/10'">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300 font-bold uppercase text-[10px]">Kiểm soát Hạn mức Vé Đứng (PCCC):</span>
+              <strong [ngClass]="isStandingOverCeiling() ? 'text-brand-coral' : 'text-brand-emerald'" class="font-mono">
+                {{ allocatedStandingTickets() | number }} / {{ selectedVenue()?.standingCapacity | number }} vé
+              </strong>
+            </div>
+            @if (isStandingOverCeiling()) {
+              <p class="text-[11px] text-brand-coral font-bold mt-2">
+                ⚠️ Tổng số vé đứng phát hành vượt quá hạn mức PCCC tối đa của địa điểm! Vui lòng giảm số lượng vé ở Bước 4.
+              </p>
+            }
+          </div>
+        }
+
+        <button type="submit" [disabled]="submitting() || !selectedVenue() || isStandingOverCeiling() || !!dateValidationError()"
+          class="btn-primary-glow w-full py-4 px-6 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 mt-4">
+          <span>🚀</span>
+          <span>{{ submitting() ? 'Đang khởi tạo show diễn...' : 'Xác Nhận & Xuất Bản Show Diễn' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Reusable Preview & Revenue Forecast Component (5 cols) -->
+    <div class="lg:col-span-5">
+      <app-event-pricing-preview
+        [ticketingMode]="currentTicketingMode() || TicketingMode.SeatedOnly"
+        [zones]="zones()"
+        [venueSeats]="venueSeats()" />
+    </div>
+  </form>
+</div>

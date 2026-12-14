@@ -1,570 +1,374 @@
-import { Component, OnDestroy, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Html5Qrcode } from 'html5-qrcode';
-import { ApiService } from '../../core/services/api.service';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CheckInApiService } from '../../core/services/api/checkin-api.service';
+import { EventApiService } from '../../core/services/api/event-api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { AudioService } from '../../core/services/audio.service';
+import { OfflineCheckinService } from '../../core/services/offline-checkin.service';
+import { HttpAppError } from '../../core/interceptors/error.interceptor';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ConfirmModalService } from '../../shared/ui/confirm-modal/confirm-modal.service';
+import { CheckInResult, CheckInStats, EventStatus, EventSummary } from '../../core/models';
+import { ScannerCameraHudComponent } from './components/scanner-camera-hud.component';
+import { ScannerResultCardComponent } from './components/scanner-result-card.component';
 
-interface CheckInResult {
-  status: 'SUCCESS' | 'ALREADY_USED' | 'INVALID' | 'WRONG_EVENT';
+export interface RecentScanEntry {
+  id: number;
+  scannedAt: Date;
+  code: string;
+  status: CheckInResult['status'];
   message: string;
-  ticketCode?: string;
-  customerName?: string;
-  tierName?: string;
   seatLabel?: string;
-  checkedInAt?: string;
-}
-
-interface OfflineTicket {
-  ticketCode: string;
-  qrCodeSignature: string;
-  tierName: string;
-  seatLabel: string;
-  customerName: string;
-  isCheckedIn: boolean;
-}
-
-interface CheckInStats {
-  totalTickets: number;
-  checkedInCount: number;
-  remainingCount: number;
-  checkInRate: number;
+  customerName?: string;
 }
 
 @Component({
   selector: 'app-staff-scanner',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  template: `
-    <div class="max-w-4xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
-      <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 shadow-glow-cyan">
-              <span>📷 CỔNG SOÁT VÉ E-TICKET HUD</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border"
-              [ngClass]="effectiveOnline() ? 'bg-brand-emerald/10 text-brand-emerald border-brand-emerald/30' : 'bg-brand-amber/10 text-brand-amber border-brand-amber/30'">
-              <span class="w-2 h-2 rounded-full" [ngClass]="effectiveOnline() ? 'bg-brand-emerald animate-pulse' : 'bg-brand-amber'"></span>
-              <span>{{ effectiveOnline() ? 'CHẾ ĐỘ ONLINE' : 'CHẾ ĐỘ NGOẠI TUYẾN (OFFLINE)' }}</span>
-            </span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">Soát Vé E-Ticket Tại Cổng</h1>
-          <p class="text-xs text-slate-400 mt-1">
-            Xác thực chữ ký số HMAC-SHA256 & Chống gian lận quét trùng vé theo thời gian thực
-          </p>
-        </div>
-
-        <!-- Actions Toolbar -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            (click)="toggleForceOffline()"
-            class="px-3.5 py-2 text-xs font-bold rounded-xl border transition flex items-center gap-1.5 active:scale-95"
-            [ngClass]="forceOffline() ? 'bg-brand-amber text-canvas border-brand-amber shadow-lg font-black' : 'btn-glass'">
-            <span>{{ forceOffline() ? '📡 Thoát Giả Lập' : '🔌 Giả Lập Mất Mạng' }}</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="syncOfflineManifest()"
-            [disabled]="syncing()"
-            class="btn-glass px-3.5 py-2 text-xs font-bold rounded-xl text-brand-cyan border-brand-cyan/30 flex items-center gap-1.5 active:scale-95">
-            <span>📥</span>
-            <span>{{ syncing() ? 'Đang nạp...' : 'Nạp Offline (' + offlineCount() + ')' }}</span>
-          </button>
-
-          @if (pendingSyncCount() > 0) {
-            <button
-              type="button"
-              (click)="uploadOfflineQueue()"
-              [disabled]="uploadingQueue()"
-              class="px-4 py-2 text-xs font-black rounded-xl bg-brand-emerald hover:bg-emerald-400 text-canvas shadow-glow-emerald transition flex items-center gap-1.5 animate-bounce">
-              <span>📤</span>
-              <span>{{ uploadingQueue() ? 'Đang đồng bộ...' : 'Đồng bộ ' + pendingSyncCount() + ' vé offline' }}</span>
-            </button>
-          }
-        </div>
-      </div>
-
-      <!-- Live KPI Stats Grid -->
-      @if (stats()) {
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div class="glass-card rounded-2xl p-4 text-center">
-            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Tổng Vé Bán Ra</span>
-            <p class="text-2xl sm:text-3xl font-black text-white mt-1 font-mono">{{ stats()?.totalTickets }}</p>
-          </div>
-          <div class="glass-card border border-brand-emerald/30 rounded-2xl p-4 text-center shadow-glow-emerald">
-            <span class="text-[10px] font-black text-brand-emerald uppercase tracking-wider">Đã Qua Cổng</span>
-            <p class="text-2xl sm:text-3xl font-black text-brand-emerald mt-1 font-mono drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">
-              {{ stats()?.checkedInCount }}
-            </p>
-          </div>
-          <div class="glass-card rounded-2xl p-4 text-center">
-            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Chưa Check-in</span>
-            <p class="text-2xl sm:text-3xl font-black text-slate-300 mt-1 font-mono">{{ stats()?.remainingCount }}</p>
-          </div>
-          <div class="glass-card border border-brand-blue/30 rounded-2xl p-4 text-center shadow-glow-blue">
-            <span class="text-[10px] font-black text-brand-cyan uppercase tracking-wider">Tỷ Lệ Check-in</span>
-            <p class="text-2xl sm:text-3xl font-black text-brand-cyan mt-1 font-mono drop-shadow-[0_0_10px_rgba(0,240,255,0.4)]">
-              {{ stats()?.checkInRate }}%
-            </p>
-          </div>
-        </div>
-      }
-
-      <!-- Cyberpunk Sci-Fi Camera HUD Viewport -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl relative overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
-          <div>
-            <h2 class="text-base font-black text-white flex items-center gap-2 uppercase tracking-wide">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan shadow-glow-cyan"></span>
-              Quét Mã QR Trực Tiếp Bằng Camera
-            </h2>
-            <p class="text-xs text-slate-400">Đưa mã QR trên vé vào tâm ngắm HUD để giải mã chữ ký số tức thì</p>
-          </div>
-          <button
-            type="button"
-            (click)="toggleCamera()"
-            class="px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-xl transition flex items-center gap-2 active:scale-95 shadow-lg"
-            [ngClass]="cameraActive() ? 'btn-danger-glow' : 'btn-primary-glow'">
-            <span>{{ cameraActive() ? '⏹ Tắt Camera' : '▶ Bật Camera Quét Vé' }}</span>
-          </button>
-        </div>
-
-        @if (cameraActive()) {
-          <div class="relative rounded-2xl overflow-hidden border-2 border-brand-cyan/40 bg-black min-h-[340px] flex items-center justify-center shadow-glow-cyan">
-            <div id="qr-reader" class="w-full"></div>
-
-            <!-- Sci-Fi HUD Reticle Brackets -->
-            <div class="absolute inset-8 pointer-events-none flex flex-col justify-between z-10">
-              <div class="flex justify-between">
-                <div class="w-8 h-8 border-t-4 border-l-4 border-brand-cyan shadow-glow-cyan"></div>
-                <div class="w-8 h-8 border-t-4 border-r-4 border-brand-cyan shadow-glow-cyan"></div>
-              </div>
-              <div class="flex justify-between">
-                <div class="w-8 h-8 border-b-4 border-l-4 border-brand-cyan shadow-glow-cyan"></div>
-                <div class="w-8 h-8 border-b-4 border-r-4 border-brand-cyan shadow-glow-cyan"></div>
-              </div>
-            </div>
-
-            <!-- Verifying state overlay -->
-            @if (verifying()) {
-              <div class="absolute inset-0 bg-canvas/85 backdrop-blur-sm flex items-center justify-center text-white text-xs font-black uppercase tracking-wider gap-3 z-30">
-                <div class="w-6 h-6 rounded-full border-2 border-brand-cyan border-t-transparent animate-spin"></div>
-                <span>Đang Đối Soát Chữ Ký Số HMAC...</span>
-              </div>
-            }
-          </div>
-        }
-      </div>
-
-      <!-- Manual Barcode Scanner Wedge Input (Hardware gun / Paste) -->
-      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-        <form [formGroup]="scanForm" (ngSubmit)="onScanSubmit()" class="space-y-3">
-          <label class="block text-xs font-black text-slate-300 uppercase tracking-wider">
-            Nhập hoặc Quét Bằng Máy Quét Mã Vạch Cầm Tay (Wedge / USB / 2D Scanner):
-          </label>
-          <div class="flex gap-3">
-            <input
-              type="text"
-              formControlName="qrInput"
-              placeholder='Nhập mã vé hoặc dán chuỗi JSON HMAC {"payload":...,"signature":...}'
-              class="input-glow flex-1 px-4 py-3 rounded-xl text-xs text-white placeholder-slate-500 font-mono" />
-            <button
-              type="submit"
-              [disabled]="scanForm.invalid || verifying()"
-              class="btn-primary-glow px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>{{ verifying() ? 'Đang Kiểm Tra...' : 'Quét Vé' }}</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- Scanner Result HUD Alert Card -->
-        @if (lastResult()) {
-          <div class="p-6 rounded-2xl border transition-all duration-150 shadow-2xl"
-            [ngClass]="{
-              'bg-brand-emerald/15 border-brand-emerald/60 shadow-glow-emerald text-emerald-200': lastResult()?.status === 'SUCCESS',
-              'bg-brand-coral/15 border-brand-coral/60 shadow-glow-coral text-rose-200': lastResult()?.status === 'ALREADY_USED',
-              'bg-brand-amber/15 border-brand-amber/60 text-amber-200': lastResult()?.status === 'INVALID' || lastResult()?.status === 'WRONG_EVENT'
-            }">
-            <div class="flex items-start gap-4">
-              <span class="text-4xl shrink-0">
-                {{ lastResult()?.status === 'SUCCESS' ? '✅' : (lastResult()?.status === 'ALREADY_USED' ? '🚨' : '⚠️') }}
-              </span>
-
-              <div class="space-y-3 flex-1">
-                <h3 class="text-lg font-black tracking-tight">
-                  {{ lastResult()?.message }}
-                </h3>
-
-                @if (lastResult()?.ticketCode) {
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs border-t border-white/10">
-                    <div class="p-2 rounded-xl bg-canvas-card border border-white/10">
-                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Mã Vé:</span>
-                      <span class="font-mono font-black text-white mt-0.5 block">{{ lastResult()?.ticketCode }}</span>
-                    </div>
-                    <div class="p-2 rounded-xl bg-canvas-card border border-white/10">
-                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Vị Trí Ghế:</span>
-                      <span class="font-black text-brand-cyan mt-0.5 block text-sm">{{ lastResult()?.seatLabel }}</span>
-                    </div>
-                    <div class="p-2 rounded-xl bg-canvas-card border border-white/10">
-                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Hạng Vé:</span>
-                      <span class="font-bold text-brand-blue mt-0.5 block">{{ lastResult()?.tierName }}</span>
-                    </div>
-                    <div class="p-2 rounded-xl bg-canvas-card border border-white/10">
-                      <span class="text-slate-400 block text-[10px] font-bold uppercase">Khách Hàng:</span>
-                      <span class="font-bold text-white mt-0.5 block truncate">{{ lastResult()?.customerName }}</span>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
-  `
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    ScannerCameraHudComponent,
+    ScannerResultCardComponent
+  ],
+  templateUrl: './staff-scanner.component.html'
 })
 export class StaffScannerComponent implements OnInit, OnDestroy {
-  private readonly api = inject(ApiService);
+  private readonly checkInApi = inject(CheckInApiService);
+  private readonly eventApi = inject(EventApiService);
+  private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly audio = inject(AudioService);
+  private readonly toast = inject(ToastService);
+  private readonly confirmModal = inject(ConfirmModalService);
+  readonly offlineService = inject(OfflineCheckinService);
 
+  @ViewChild('qrInputEl') qrInputEl?: ElementRef<HTMLInputElement>;
+
+  readonly events = signal<EventSummary[]>([]);
+  readonly selectedEventId = signal<string | null>(null);
   readonly verifying = signal(false);
   readonly syncing = signal(false);
   readonly uploadingQueue = signal(false);
   readonly forceOffline = signal(false);
+  readonly soundEnabled = signal(true);
   readonly isOnline = signal(typeof navigator !== 'undefined' ? navigator.onLine : true);
   readonly lastResult = signal<CheckInResult | null>(null);
+  readonly recentScans = signal<RecentScanEntry[]>([]);
   readonly stats = signal<CheckInStats | null>(null);
-  readonly offlineCount = signal(0);
-  readonly pendingSyncCount = signal(0);
-  readonly cameraActive = signal(false);
 
   readonly effectiveOnline = computed(() => this.isOnline() && !this.forceOffline());
-
-  private currentEventId: string | null = null;
-  private html5QrCode: Html5Qrcode | null = null;
-  private lastScannedText = '';
-  private lastScannedTime = 0;
 
   readonly scanForm = this.fb.group({
     qrInput: ['', [Validators.required]]
   });
 
-  ngOnInit(): void {
-    this.loadEventStats();
-    this.checkLocalOfflineStorage();
-    this.refreshPendingSyncCount();
+  private scanSeq = 0;
+  private scanRequestSeq = 0;
+  private statsRequestSeq = 0;
+  private readonly handleOnline = (): void => this.isOnline.set(true);
+  private readonly handleOffline = (): void => this.isOnline.set(false);
 
+  ngOnInit(): void {
+    this.loadEvents();
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', () => this.isOnline.set(true));
-      window.addEventListener('offline', () => this.isOnline.set(false));
+      window.addEventListener('online', this.handleOnline);
+      window.addEventListener('offline', this.handleOffline);
     }
   }
 
   ngOnDestroy(): void {
-    this.stopCameraScanner();
-  }
-
-  toggleCamera(): void {
-    if (this.cameraActive()) {
-      this.stopCameraScanner();
-    } else {
-      this.cameraActive.set(true);
-      setTimeout(() => this.startCameraScanner(), 150);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', this.handleOnline);
+      window.removeEventListener('offline', this.handleOffline);
     }
   }
 
-  private startCameraScanner(): void {
-    const readerElement = document.getElementById('qr-reader');
-    if (!readerElement) return;
+  private loadEvents(): void {
+    this.eventApi.getEvents().subscribe({
+      next: res => {
+        if (res.success && res.data && res.data.length > 0) {
+          const cutoffMs = Date.now() - 24 * 60 * 60 * 1000;
+          const currentUserId = this.authService.currentUser()?.userId;
+          const isOrganizerOnly =
+            this.authService.isOrganizer() &&
+            !this.authService.isAdmin() &&
+            !this.authService.isStaff();
 
-    this.html5QrCode = new Html5Qrcode('qr-reader');
+          const scannable = res.data.filter(e => {
+            if (e.status !== EventStatus.Published && e.status !== EventStatus.Closed) {
+              return false;
+            }
+            if (isOrganizerOnly) {
+              return !!currentUserId && e.organizerId?.toLowerCase() === currentUserId.toLowerCase();
+            }
+            return true;
+          });
+          const sorted = [...scannable].sort((a, b) => {
+            const aActive = new Date(a.endTime).getTime() >= cutoffMs;
+            const bActive = new Date(b.endTime).getTime() >= cutoffMs;
+            if (aActive !== bActive) return aActive ? -1 : 1;
+            const aStart = new Date(a.startTime).getTime();
+            const bStart = new Date(b.startTime).getTime();
+            return aActive ? aStart - bStart : bStart - aStart;
+          });
 
-    const config = {
-      fps: 10,
-      qrbox: { width: 250, height: 250 },
-      aspectRatio: 1.0
-    };
-
-    this.html5QrCode.start(
-      { facingMode: 'environment' },
-      config,
-      (decodedText: string) => {
-        this.handleQrScanSuccess(decodedText);
+          this.events.set(sorted);
+          if (sorted.length > 0) {
+            this.onEventChange(sorted[0].id);
+          } else {
+            this.selectedEventId.set(null);
+            this.stats.set(null);
+            this.toast.warning('Hiện chưa có show diễn nào khả dụng (Đang mở bán hoặc Đã đóng cổng chờ diễn) để soát vé.');
+          }
+        } else {
+          this.events.set([]);
+          this.selectedEventId.set(null);
+          this.stats.set(null);
+          this.toast.warning('Hiện chưa có show diễn nào khả dụng để soát vé.');
+        }
       },
-      () => {
-        // Scanning frame without QR, ignore
+      error: err => {
+        this.toast.error(err?.message || 'Không thể tải danh sách show diễn để soát vé.');
       }
-    ).catch(err => {
-      console.warn('Không thể truy cập camera:', err);
-      alert('Không thể mở Camera. Vui lòng cấp quyền truy cập Camera cho trình duyệt.');
-      this.cameraActive.set(false);
     });
   }
 
-  private stopCameraScanner(): void {
-    if (this.html5QrCode) {
-      this.html5QrCode.stop().then(() => {
-        this.html5QrCode?.clear();
-        this.html5QrCode = null;
-      }).catch(() => {
-        this.html5QrCode = null;
-      });
-    }
-    this.cameraActive.set(false);
+  onEventChange(eventId: string): void {
+    this.scanRequestSeq++;
+    this.verifying.set(false);
+    this.selectedEventId.set(eventId);
+    this.stats.set(null);
+    this.lastResult.set(null);
+    this.offlineService.refreshCounts(eventId);
+    this.refreshStats();
   }
 
-  private handleQrScanSuccess(decodedText: string): void {
-    const now = Date.now();
-    if (decodedText === this.lastScannedText && (now - this.lastScannedTime < 2500)) {
-      return;
-    }
+  private refreshStats(): void {
+    const eventId = this.selectedEventId();
+    if (!eventId) return;
 
-    this.lastScannedText = decodedText;
-    this.lastScannedTime = now;
-
-    this.scanForm.patchValue({ qrInput: decodedText });
-    this.processTicketScan(decodedText);
+    const reqSeq = ++this.statsRequestSeq;
+    this.checkInApi.getStats(eventId).subscribe({
+      next: res => {
+        if (reqSeq !== this.statsRequestSeq || eventId !== this.selectedEventId()) return;
+        if (res.success && res.data) {
+          this.stats.set(res.data);
+        } else {
+          this.toast.error(res.message || 'Không thể tải thống kê soát vé.');
+        }
+      },
+      error: err => {
+        if (reqSeq !== this.statsRequestSeq || eventId !== this.selectedEventId()) return;
+        this.toast.error(err?.message || 'Không thể tải thống kê soát vé cho sự kiện này.');
+      }
+    });
   }
 
   toggleForceOffline(): void {
     this.forceOffline.update(v => !v);
   }
 
-  private loadEventStats(): void {
-    this.api.get<Array<{ id: string }>>('events').subscribe({
-      next: res => {
-        if (res.success && res.data && res.data.length > 0) {
-          this.currentEventId = res.data[0].id;
-          this.refreshStats();
-        }
-      }
-    });
+  toggleSound(): void {
+    this.soundEnabled.update(v => !v);
   }
 
-  private refreshStats(): void {
-    if (!this.currentEventId) return;
-    this.api.get<CheckInStats>(`check-in/stats/${this.currentEventId}`).subscribe({
-      next: statsRes => {
-        if (statsRes.success && statsRes.data) {
-          this.stats.set(statsRes.data);
-        }
-      }
-    });
+  clearRecentScans(): void {
+    this.recentScans.set([]);
   }
 
-  private checkLocalOfflineStorage(): void {
-    const cached = localStorage.getItem('offline_tickets_manifest');
-    if (cached) {
-      try {
-        const parsed: unknown = JSON.parse(cached);
-        if (Array.isArray(parsed)) {
-          this.offlineCount.set(parsed.length);
-        }
-      } catch {
-        this.offlineCount.set(0);
-      }
+  async syncOfflineManifest(): Promise<void> {
+    const eventId = this.selectedEventId();
+    if (!eventId) return;
+
+    const pendingCount = this.offlineService.pendingSyncCount();
+    if (pendingCount > 0) {
+      const confirmed = await this.confirmModal.confirm({
+        title: 'Ghi Đè Dữ Liệu Offline?',
+        message: `Đang có ${pendingCount} lượt soát vé offline chưa đồng bộ lên máy chủ. Nếu nạp lại ngay bây giờ, dữ liệu trạng thái cục bộ sẽ bị ghi đè. Bạn có muốn tiếp tục?`,
+        confirmText: 'Tiếp Tục Nạp Lại',
+        danger: true
+      });
+      if (!confirmed) return;
     }
-  }
 
-  private refreshPendingSyncCount(): void {
-    const queueStr = localStorage.getItem('offline_checkin_queue');
-    if (queueStr) {
-      try {
-        const queue: unknown = JSON.parse(queueStr);
-        if (Array.isArray(queue)) {
-          this.pendingSyncCount.set(queue.length);
-          return;
-        }
-      } catch {
-        // ignore
-      }
-    }
-    this.pendingSyncCount.set(0);
-  }
-
-  syncOfflineManifest(): void {
-    if (!this.currentEventId) return;
     this.syncing.set(true);
-
-    this.api.get<OfflineTicket[]>(`check-in/manifest/${this.currentEventId}`).subscribe({
+    this.checkInApi.getOfflineManifest(eventId).subscribe({
       next: res => {
         this.syncing.set(false);
         if (res.success && res.data) {
-          localStorage.setItem('offline_tickets_manifest', JSON.stringify(res.data));
-          this.offlineCount.set(res.data.length);
-          alert(`Đã tải thành công ${res.data.length} vé về bộ nhớ thiết bị. Sẵn sàng chạy chế độ Offline!`);
+          const saved = this.offlineService.saveManifest(eventId, res.data);
+          this.offlineService.refreshCounts(this.selectedEventId());
+          if (saved) {
+            this.toast.success(`Đã tải thành công ${res.data.length} vé về bộ nhớ thiết bị. Sẵn sàng chạy Offline!`);
+          } else {
+            this.toast.error('Bộ nhớ trình duyệt đã đầy (QuotaExceeded), không thể lưu danh sách vé offline!');
+          }
+        } else {
+          this.toast.error(res.message || 'Không thể đồng bộ danh sách vé cho sự kiện này.');
         }
       },
-      error: () => {
+      error: err => {
         this.syncing.set(false);
-        alert('Không thể đồng bộ danh sách vé. Vui lòng kiểm tra lại kết nối mạng.');
+        this.toast.error(err?.message || 'Không thể đồng bộ danh sách vé. Vui lòng kiểm tra kết nối mạng.');
       }
     });
   }
 
   uploadOfflineQueue(): void {
-    if (!this.currentEventId) return;
-    const queueStr = localStorage.getItem('offline_checkin_queue');
-    if (!queueStr) return;
+    const eventId = this.selectedEventId();
+    if (!eventId) return;
 
-    let queue: Array<{ ticketCode: string; scannedAt: string }> = [];
-    try {
-      queue = JSON.parse(queueStr);
-    } catch {
-      return;
-    }
-
+    const queue = this.offlineService.getQueue(eventId);
     if (queue.length === 0) return;
 
     this.uploadingQueue.set(true);
-    this.api.post<{ successfullySynced: number; totalSubmitted: number }>('check-in/sync-offline', {
-      eventId: this.currentEventId,
-      items: queue
-    }).subscribe({
+    this.checkInApi.syncOfflineBatch(eventId, queue).subscribe({
       next: res => {
         this.uploadingQueue.set(false);
         if (res.success) {
-          localStorage.removeItem('offline_checkin_queue');
-          this.pendingSyncCount.set(0);
+          this.offlineService.clearQueue(eventId);
+          this.offlineService.refreshCounts(this.selectedEventId());
           this.refreshStats();
-          alert(res.message || 'Đồng bộ danh sách vé ngoại tuyến lên máy chủ thành công!');
+          if (res.data) {
+            const { successfullySynced, alreadyCheckedInCount, notFoundCount } = res.data;
+            const summary = `Đồng bộ xong: ${successfullySynced} hợp lệ` +
+              (alreadyCheckedInCount > 0 ? `, ${alreadyCheckedInCount} đã check-in trước` : '') +
+              (notFoundCount > 0 ? `, ${notFoundCount} không khớp mã` : '') + '.';
+            if (notFoundCount > 0 || alreadyCheckedInCount > 0) {
+              this.toast.warning(summary);
+            } else {
+              this.toast.success(summary);
+            }
+          } else {
+            this.toast.success(res.message || 'Đồng bộ danh sách vé ngoại tuyến lên máy chủ thành công!');
+          }
+        } else {
+          this.toast.error(res.message || 'Không thể đồng bộ danh sách vé ngoại tuyến lên máy chủ.');
         }
       },
-      error: () => {
+      error: err => {
         this.uploadingQueue.set(false);
-        alert('Lỗi kết nối khi đồng bộ vé ngoại tuyến lên máy chủ.');
+        this.toast.error(err?.message || 'Lỗi kết nối khi đồng bộ vé ngoại tuyến lên máy chủ.');
       }
     });
   }
 
+  onCameraScanned(decodedText: string): void {
+    this.scanForm.patchValue({ qrInput: decodedText });
+    this.processTicketScan(decodedText);
+  }
+
   onScanSubmit(): void {
-    if (this.scanForm.invalid) return;
-
+    if (this.scanForm.invalid || this.verifying()) return;
     const qrInput = this.scanForm.getRawValue().qrInput?.trim();
-    if (!qrInput) return;
-
-    this.processTicketScan(qrInput);
+    if (qrInput) {
+      this.processTicketScan(qrInput);
+    }
   }
 
   private processTicketScan(qrInput: string): void {
+    const eventId = this.selectedEventId();
+    if (!eventId) {
+      this.toast.warning('Vui lòng chọn sự kiện trước khi thực hiện soát vé.');
+      return;
+    }
+
+    const reqSeq = ++this.scanRequestSeq;
     this.verifying.set(true);
     this.lastResult.set(null);
 
     if (!this.effectiveOnline()) {
-      this.executeOfflineCheck(qrInput);
+      const offlineRes = this.offlineService.verifyOffline(eventId, qrInput);
+      this.setCheckInResult(offlineRes, qrInput);
+      this.scanForm.reset();
       this.verifying.set(false);
+      this.refocusInput();
       return;
     }
 
-    this.api.post<CheckInResult>('check-in/scan', {
-      qrCodeString: qrInput,
-      eventId: this.currentEventId || undefined
-    }).subscribe({
+    this.checkInApi.scanTicket(qrInput, eventId).subscribe({
       next: res => {
+        if (reqSeq !== this.scanRequestSeq || eventId !== this.selectedEventId()) return;
         this.verifying.set(false);
         if (res.success && res.data) {
-          this.setCheckInResult(res.data);
-          this.scanForm.reset();
+          this.setCheckInResult(res.data, qrInput);
           this.refreshStats();
+        } else {
+          const fallbackRes: CheckInResult = {
+            status: 'INVALID',
+            message: res.message || 'Máy chủ không thể xác thực mã vé này.'
+          };
+          this.setCheckInResult(fallbackRes, qrInput);
+          this.toast.error(fallbackRes.message);
         }
+        this.scanForm.reset();
+        this.refocusInput();
       },
-      error: () => {
-        this.executeOfflineCheck(qrInput);
+      error: err => {
+        if (reqSeq !== this.scanRequestSeq || eventId !== this.selectedEventId()) return;
+        const isNetworkError =
+          (err instanceof HttpAppError && err.status === 0) ||
+          (typeof navigator !== 'undefined' && !navigator.onLine);
+
+        if (isNetworkError && eventId) {
+          const offlineRes = this.offlineService.verifyOffline(eventId, qrInput);
+          this.setCheckInResult(offlineRes, qrInput);
+        } else {
+          const serverErrorResult: CheckInResult = {
+            status: 'INVALID',
+            message: err?.message || 'Máy chủ từ chối xác thực vé. Vui lòng kiểm tra lại quyền hoặc trạng thái vé.'
+          };
+          this.setCheckInResult(serverErrorResult, qrInput);
+          this.toast.error(serverErrorResult.message);
+        }
+        this.scanForm.reset();
         this.verifying.set(false);
+        this.refocusInput();
       }
     });
   }
 
-  private setCheckInResult(result: CheckInResult): void {
+  private setCheckInResult(result: CheckInResult, rawInput: string): void {
     this.lastResult.set(result);
 
-    if (result.status === 'SUCCESS') {
-      this.audio.playSuccess();
-    } else if (result.status === 'ALREADY_USED') {
-      this.audio.playAlarm();
-    } else {
-      this.audio.playWarning();
+    const entry: RecentScanEntry = {
+      id: ++this.scanSeq,
+      scannedAt: new Date(),
+      code: result.ticketCode || (rawInput.length > 24 ? rawInput.slice(0, 24) + '…' : rawInput),
+      status: result.status,
+      message: result.message,
+      seatLabel: result.seatLabel,
+      customerName: result.customerName
+    };
+    this.recentScans.update(list => [entry, ...list].slice(0, 10));
+
+    if (this.soundEnabled()) {
+      if (result.status === 'SUCCESS') {
+        this.audio.playSuccess();
+      } else if (result.status === 'ALREADY_USED') {
+        this.audio.playAlarm();
+      } else {
+        this.audio.playWarning();
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        if (result.status === 'SUCCESS') {
+          navigator.vibrate([100]);
+        } else {
+          navigator.vibrate([200, 100, 200]);
+        }
+      } catch {
+        // ignore vibration errors on unsupported browsers
+      }
     }
   }
 
-  private executeOfflineCheck(qrInput: string): void {
-    let ticketCode = qrInput;
-    try {
-      const parsed = JSON.parse(qrInput);
-      if (parsed.payload && parsed.payload.ticketCode) {
-        ticketCode = parsed.payload.ticketCode;
-      } else if (parsed.ticketCode) {
-        ticketCode = parsed.ticketCode;
-      }
-    } catch {
-      // use raw input
-    }
-
-    const cachedStr = localStorage.getItem('offline_tickets_manifest');
-    if (!cachedStr) {
-      this.setCheckInResult({
-        status: 'INVALID',
-        message: 'Chế độ Offline chưa được tải danh sách vé. Vui lòng bấm "Tải vé Offline" trước khi mất mạng.'
-      });
-      return;
-    }
-
-    let manifest: OfflineTicket[] = [];
-    try {
-      manifest = JSON.parse(cachedStr);
-    } catch {
-      manifest = [];
-    }
-
-    const ticket = manifest.find(t => t.ticketCode.toLowerCase() === ticketCode.toLowerCase());
-    if (!ticket) {
-      this.setCheckInResult({
-        status: 'INVALID',
-        message: 'VÉ KHÔNG HỢP LỆ (Không tìm thấy mã vé trong danh sách sự kiện offline)'
-      });
-      return;
-    }
-
-    if (ticket.isCheckedIn) {
-      this.setCheckInResult({
-        status: 'ALREADY_USED',
-        message: '🚨 CẢNH BÁO GIAN LẬN: VÉ ĐÃ ĐƯỢC CHECK-IN RỒI! (Quét trùng lặp)',
-        ticketCode: ticket.ticketCode,
-        customerName: ticket.customerName,
-        tierName: ticket.tierName,
-        seatLabel: ticket.seatLabel
-      });
-      return;
-    }
-
-    ticket.isCheckedIn = true;
-    localStorage.setItem('offline_tickets_manifest', JSON.stringify(manifest));
-
-    const queueStr = localStorage.getItem('offline_checkin_queue');
-    let queue: Array<{ ticketCode: string; scannedAt: string }> = [];
-    if (queueStr) {
-      try { queue = JSON.parse(queueStr); } catch { queue = []; }
-    }
-    queue.push({ ticketCode: ticket.ticketCode, scannedAt: new Date().toISOString() });
-    localStorage.setItem('offline_checkin_queue', JSON.stringify(queue));
-    this.pendingSyncCount.set(queue.length);
-
-    this.setCheckInResult({
-      status: 'SUCCESS',
-      message: `✅ CHECK-IN NGOẠI TUYẾN THÀNH CÔNG! Ghế: ${ticket.seatLabel} (Đã lưu vào hàng đợi đồng bộ)`,
-      ticketCode: ticket.ticketCode,
-      customerName: ticket.customerName,
-      tierName: ticket.tierName,
-      seatLabel: ticket.seatLabel,
-      checkedInAt: new Date().toISOString()
-    });
-
-    this.scanForm.reset();
+  private refocusInput(): void {
+    setTimeout(() => this.qrInputEl?.nativeElement.focus(), 50);
   }
 }
