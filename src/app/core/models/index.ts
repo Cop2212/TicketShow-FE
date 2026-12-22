@@ -6,3 +6,4 @@ export * from './venue-booking.model';
 export * from './order.model';
 export * from './checkin.model';
 export * from './rbac.model';
+export * from './ai.model';
