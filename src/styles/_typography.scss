@@ -1,0 +1,29 @@
+/* ==========================================================================
+   INDEPENDENT TYPOGRAPHY STYLE & SCALE (data-ui-font-style & data-ui-font)
+   ========================================================================== */
+
+html[data-ui-font-style="sans"] {
+  --ts-heading-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html[data-ui-font-style="mono"] {
+  --ts-heading-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  h1, h2 {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+
+html[data-ui-font-style="serif"] {
+  --ts-heading-font: Georgia, "Times New Roman", Times, serif;
+}
+
+/* Global Rem Font Scale */
+html[data-ui-font="large"] {
+  font-size: 17.5px;
+}
+
+html[data-ui-font="xlarge"] {
+  font-size: 19px;
+}

@@ -6,6 +6,45 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('ticketshow_ui_prefs_v1');
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        if (!p || typeof p !== 'object') return;
+        var el = document.documentElement;
+        var defs = {
+          'modern-stage':       { h: 'floating',     b: 'ambient',   f: 'sans',  s: '' },
+          'brutalist-grid':     { h: 'edge-bar',     b: 'blueprint', f: 'mono',  s: 'sharp' },
+          'edm-festival':       { h: 'stage-hud',    b: 'laser',     f: 'sans',  s: '' },
+          'rock-metal':         { h: 'edge-bar',     b: 'diagonal',  f: 'sans',  s: 'sharp' },
+          'acoustic-lounge':    { h: 'edge-bar',     b: 'ambient',   f: 'sans',  s: 'pill' },
+          'classical-symphony': { h: 'opera-double', b: 'ambient',   f: 'serif', s: '' }
+        };
+        var pick = function (val, list, fallback) { return list.indexOf(val) >= 0 ? val : fallback; };
+        var style = defs[p.style] ? p.style : 'modern-stage';
+        var d = defs[style];
+        var palette = pick(p.palette, ['cyber-cyan','royal-violet','crimson-rock','sunset-amber','champagne-gold','emerald-pulse','arctic-ice'], 'cyber-cyan');
+        var header = pick(p.headerStyle, ['floating','stage-hud','edge-bar','opera-double'], d.h);
+        var backdrop = pick(p.backdrop, ['ambient','blueprint','diagonal','laser','clean'], d.b);
+        var fontStyle = pick(p.fontStyle, ['sans','mono','serif'], d.f);
+        var shape = pick(p.shape, ['sharp','balanced','pill'], d.s);
+        el.setAttribute('data-ui-style', style);
+        el.setAttribute('data-ui-palette', palette);
+        el.setAttribute('data-ui-header', header);
+        el.setAttribute('data-ui-backdrop', backdrop);
+        el.setAttribute('data-ui-font-style', fontStyle);
+        if (shape) {
+          el.setAttribute('data-ui-shape', shape);
+          el.setAttribute('data-ui-radius', '1');
+        }
+        if (p.fontScale === 'large' || p.fontScale === 'xlarge') el.setAttribute('data-ui-font', p.fontScale);
+        if (p.reducedMotion === true) el.setAttribute('data-ui-motion', 'reduced');
+        if (p.highContrast === true) el.setAttribute('data-ui-contrast', 'high');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

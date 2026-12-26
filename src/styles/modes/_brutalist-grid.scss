@@ -1,0 +1,13 @@
+/* Mode 2: Brutalist Grid — Hard surface tokens & offset shadow */
+html[data-ui-style="brutalist-grid"] {
+  --ts-canvas: 8 9 12;
+  --ts-canvas-card: 15 17 23;
+  --ts-canvas-surface: 23 26 35;
+  --ts-canvas-subtle: 36 41 54;
+  --ts-ambient-alpha: 0.03;
+  --ts-glow-alpha: 0.25;
+  --ts-border-alpha: 0.28;
+  --ts-border-width: 2px;
+  --ts-card-shadow: 4px 4px 0px rgb(var(--ts-accent) / 0.34);
+  --ts-card-hover-shadow: 6px 6px 0px rgb(var(--ts-accent) / 0.58);
+}

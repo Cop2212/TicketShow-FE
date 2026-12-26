@@ -76,14 +76,14 @@ export type { SeatItem };
       </div>
 
       <!-- SVG 2D Interactive Seat Map Container (Width-based zoom prevents CSS transform left clipping) -->
-      <div class="w-full overflow-auto py-4 min-h-[360px] relative z-10">
+      <div data-preserve-shape class="w-full overflow-auto py-4 min-h-[360px] relative z-10">
         <div class="mx-auto w-fit" [style.width.px]="rowWidth() * zoomLevel()">
           <svg [attr.viewBox]="svgViewBox()"
                [style.width.px]="rowWidth() * zoomLevel()"
                class="h-auto block transition-[width] duration-150 ease-out">
             @for (row of seatRows(); track row.rowName) {
               <!-- Row Label Left -->
-              <rect [attr.x]="6" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0c1322" stroke="rgba(255,255,255,0.1)" />
+              <rect [attr.x]="6" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="rgb(var(--ts-canvas-card))" stroke="rgba(255,255,255,0.1)" />
               <text [attr.x]="20" [attr.y]="row.y + 21"
                 class="fill-brand-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
                 {{ row.rowName }}
@@ -144,7 +144,7 @@ export type { SeatItem };
               }
 
               <!-- Row Label Right -->
-              <rect [attr.x]="rowWidth() - 34" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="#0c1322" stroke="rgba(255,255,255,0.1)" />
+              <rect [attr.x]="rowWidth() - 34" [attr.y]="row.y + 4" width="28" height="26" rx="6" fill="rgb(var(--ts-canvas-card))" stroke="rgba(255,255,255,0.1)" />
               <text [attr.x]="rowWidth() - 20" [attr.y]="row.y + 21"
                 class="fill-brand-cyan text-[12px] font-black pointer-events-none" text-anchor="middle">
                 {{ row.rowName }}

@@ -1,0 +1,56 @@
+/* ==========================================================================
+   INDEPENDENT STAGE BACKDROPS (data-ui-backdrop: ambient | blueprint | diagonal | laser | clean)
+   ========================================================================== */
+
+html[data-ui-backdrop="ambient"] body {
+  background-image:
+    radial-gradient(at 0% 0%, rgb(var(--ts-accent) / var(--ts-ambient-alpha)) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgb(var(--ts-accent-2) / var(--ts-ambient-alpha)) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgb(var(--ts-ambient-3) / 0.06) 0px, transparent 50%);
+  background-repeat: no-repeat;
+}
+
+html[data-ui-backdrop="blueprint"] {
+  body {
+    background-image:
+      linear-gradient(rgb(var(--ts-accent) / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ts-accent) / 0.055) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-repeat: repeat;
+  }
+
+  .ts-footer {
+    background-color: rgb(var(--ts-canvas-card) / 0.96);
+  }
+}
+
+html[data-ui-backdrop="diagonal"] {
+  body {
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        rgb(var(--ts-accent) / 0.038) 0px,
+        rgb(var(--ts-accent) / 0.038) 2px,
+        transparent 2px,
+        transparent 18px
+      ),
+      radial-gradient(at 10% 0%, rgb(var(--ts-accent) / 0.14) 0px, transparent 52%);
+    background-repeat: repeat, no-repeat;
+  }
+
+  .ts-footer {
+    background-color: rgb(var(--ts-canvas-card) / 0.96);
+  }
+}
+
+html[data-ui-backdrop="laser"] body {
+  background-image:
+    linear-gradient(125deg, rgb(var(--ts-accent) / 0.16) 0%, transparent 32%, rgb(var(--ts-accent-2) / 0.14) 68%, transparent 100%),
+    radial-gradient(at 15% 5%, rgb(var(--ts-accent) / 0.2) 0px, transparent 48%),
+    radial-gradient(at 85% 0%, rgb(var(--ts-accent-2) / 0.18) 0px, transparent 48%);
+  background-repeat: no-repeat;
+}
+
+html[data-ui-backdrop="clean"] body {
+  background-image: none;
+}

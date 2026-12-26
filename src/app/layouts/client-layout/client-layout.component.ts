@@ -10,9 +10,10 @@ import { UserRole } from '../../core/models';
   imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <div class="min-h-screen flex flex-col bg-canvas text-slate-100 selection:bg-brand-cyan selection:text-canvas">
-      <!-- Floating Island Navigation Bar -->
-      <header class="sticky top-4 z-50 w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto no-print">
-        <nav class="glass-panel rounded-full px-4 sm:px-5 py-2.5 sm:py-3 border border-white/10 shadow-2xl flex items-center justify-between gap-2">
+      <!-- Dynamic Multi-Mode Navigation Bar (Pure CSS structure switching) -->
+      <header class="ts-header sticky top-4 z-50 w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto no-print">
+        <nav class="ts-nav glass-panel rounded-full px-4 sm:px-5 py-2.5 sm:py-3 border border-white/10 shadow-2xl">
+          <div class="ts-nav-inner w-full flex items-center justify-between gap-2">
           <!-- Brand Logo -->
           <a routerLink="/" (click)="mobileMenuOpen.set(false)" class="flex items-center gap-2.5 group shrink-0">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-cyan to-brand-blue flex items-center justify-center shadow-glow-cyan">
@@ -30,7 +31,7 @@ import { UserRole } from '../../core/models';
           </a>
 
           <!-- Center Navigation Links (Desktop) -->
-          <div class="hidden md:flex items-center gap-1 p-1 rounded-full bg-canvas-card/80 border border-white/5">
+          <div class="ts-nav-group hidden md:flex items-center gap-1 p-1 rounded-full bg-canvas-card/80 border border-white/5">
             <a routerLink="/"
                routerLinkActive="bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/40 shadow-glow-cyan font-bold"
                [routerLinkActiveOptions]="{ exact: true }"
@@ -114,11 +115,12 @@ import { UserRole } from '../../core/models';
               }
             </button>
           </div>
+          </div>
         </nav>
 
         <!-- Mobile Slide-Down Drawer -->
         @if (mobileMenuOpen()) {
-          <div class="md:hidden mt-2 glass-panel rounded-3xl p-4 border border-white/15 shadow-2xl space-y-3 animate-fade-in">
+          <div class="ts-mobile-drawer md:hidden mt-2 glass-panel rounded-3xl p-4 border border-white/15 shadow-2xl space-y-3 animate-fade-in">
             <div class="flex flex-col gap-1.5">
               <a routerLink="/"
                  (click)="mobileMenuOpen.set(false)"
@@ -187,7 +189,7 @@ import { UserRole } from '../../core/models';
       </main>
 
       <!-- High-End Entertainment Footer -->
-      <footer class="mt-20 border-t border-white/10 bg-canvas-card/60 no-print">
+      <footer class="ts-footer mt-20 border-t border-white/10 bg-canvas-card/60 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div class="space-y-3 md:col-span-2">

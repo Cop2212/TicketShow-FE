@@ -1,0 +1,71 @@
+/* ==========================================================================
+   INDEPENDENT HEADER SHELLS (data-ui-header: floating | stage-hud | edge-bar | opera-double)
+   ========================================================================== */
+
+/* Floating Island (Default — Modern Stage) */
+html[data-ui-header="floating"] .ts-nav {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Stage HUD (Glowing Laser Floating Island — EDM default) */
+html[data-ui-header="stage-hud"] .ts-nav {
+  border-color: rgb(var(--ts-accent) / 0.5);
+  box-shadow: 0 6px 26px rgb(var(--ts-accent) / 0.24);
+}
+
+/* Edge-to-Edge Shared Geometry for edge-bar & opera-double */
+html:is([data-ui-header="edge-bar"], [data-ui-header="opera-double"]) {
+  .ts-header {
+    top: 0;
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  .ts-nav {
+    border-radius: 0 !important;
+    border-inline: 0;
+    border-top: 0;
+    padding-inline: 0;
+    background: rgb(var(--ts-canvas-card) / 0.96);
+  }
+
+  .ts-nav-inner {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .ts-mobile-drawer {
+    margin-inline: 1rem;
+  }
+}
+
+@media (min-width: 640px) {
+  html:is([data-ui-header="edge-bar"], [data-ui-header="opera-double"]) .ts-nav-inner {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Edge Bar (Full-Width Industrial / Editorial Bar) */
+html[data-ui-header="edge-bar"] {
+  .ts-nav {
+    border-bottom: 2px solid rgb(var(--ts-accent) / 0.6);
+  }
+
+  .ts-nav-group,
+  .ts-nav-group a {
+    border-radius: 4px !important;
+  }
+}
+
+/* Opera Double (Full-Width Classical Double-Hairline Bar) */
+html[data-ui-header="opera-double"] {
+  .ts-nav {
+    border-bottom: 3px double rgb(var(--ts-accent) / 0.6);
+  }
+
+  .ts-nav-group,
+  .ts-nav-group a {
+    border-radius: 6px !important;
+  }
+}

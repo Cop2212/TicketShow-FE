@@ -1,0 +1,626 @@
+<div class="space-y-16 pb-20 animate-fade-in">
+  @let bp = modeBlueprint();
+
+  <!-- Shared Reusable Search Bar -->
+  <ng-template #searchBarTpl>
+    <div class="glass-panel p-2 rounded-2xl flex items-center gap-2 border border-white/10 shadow-xl">
+      <span class="text-slate-400 pl-3 text-lg" aria-hidden="true">🔍</span>
+      <input
+        type="text"
+        [ngModel]="searchKeyword()"
+        (ngModelChange)="searchKeyword.set($event)"
+        (keyup.enter)="scrollToEvents()"
+        aria-label="Tìm kiếm sự kiện"
+        placeholder="Tìm show diễn, tên nghệ sĩ, sân vận động..."
+        class="flex-1 min-w-0 bg-transparent border-none text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none font-medium" />
+      @if (searchKeyword()) {
+        <button
+          type="button"
+          (click)="searchKeyword.set('')"
+          aria-label="Xóa từ khóa tìm kiếm"
+          class="px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">
+          ✕
+        </button>
+      }
+      <button
+        type="button"
+        (click)="scrollToEvents()"
+        class="btn-primary-glow px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shrink-0">
+        Tìm Vé
+      </button>
+    </div>
+  </ng-template>
+
+  <!-- Shared Reusable Category Filter Pills -->
+  <ng-template #categoryPillsTpl>
+    <div class="flex flex-wrap items-center gap-2 pt-2" [class.justify-center]="activeHeroLayout() === 'spotlight' || activeHeroLayout() === 'edm-stage' || activeHeroLayout() === 'symphony-playbill'">
+      @for (cat of categories; track cat.id) {
+        <button
+          type="button"
+          (click)="selectedCategory.set(cat.id)"
+          class="px-4 py-1.5 rounded-full text-xs font-bold transition duration-150"
+          [ngClass]="selectedCategory() === cat.id
+            ? 'bg-brand-cyan text-canvas shadow-glow-cyan font-black'
+            : 'glass-panel text-slate-300 hover:text-white hover:border-brand-cyan/40'">
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+  </ng-template>
+
+  <!-- ===================================================================== -->
+  <!-- DYNAMIC HERO SECTION (6 DISTINCT ARCHITECTURES)                        -->
+  <!-- ===================================================================== -->
+  <section
+    [attr.data-hero-layout]="activeHeroLayout()"
+    class="relative pt-10 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+
+    @switch (activeHeroLayout()) {
+      @case ('brutalist-split') {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-8 glass-panel p-6 sm:p-8 space-y-5 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono font-black tracking-wider uppercase bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/40">
+                <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse" aria-hidden="true"></span>
+                <span>{{ bp.badgeText }}</span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                {{ bp.heroLine1 }} <br />
+                <span class="text-brand-cyan">{{ bp.heroHighlight }}</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">{{ bp.heroSubtitle }}</p>
+            </div>
+            <div class="space-y-3 pt-2">
+              <ng-container *ngTemplateOutlet="searchBarTpl" />
+              <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 glass-panel p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-1 border-b border-white/15 pb-3">
+              <p class="text-xs font-mono font-bold uppercase text-brand-cyan">SYSTEM TELEMETRY</p>
+              <p class="text-xs text-slate-400">Thông số vận hành thời gian thực</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 font-mono">
+              <div class="p-3 bg-canvas border border-white/15 space-y-1">
+                <span class="text-xs text-slate-400 block">SHOWS</span>
+                <span class="text-2xl font-black text-brand-cyan">{{ filteredEvents().length }}</span>
+              </div>
+              <div class="p-3 bg-canvas border border-white/15 space-y-1">
+                <span class="text-xs text-slate-400 block">HOLD TTL</span>
+                <span class="text-2xl font-black text-white">05:00</span>
+              </div>
+              <div class="p-3 bg-canvas border border-white/15 space-y-1">
+                <span class="text-xs text-slate-400 block">VERIFY</span>
+                <span class="text-sm font-black text-brand-emerald">HMAC-256</span>
+              </div>
+              <div class="p-3 bg-canvas border border-white/15 space-y-1">
+                <span class="text-xs text-slate-400 block">LOCK</span>
+                <span class="text-sm font-black text-white">REDIS ATOMIC</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="scrollToEvents()"
+              class="btn-primary-glow w-full py-2.5 text-xs font-mono font-black uppercase tracking-wider">
+              Mở Danh Mục Vé ↓
+            </button>
+          </aside>
+        </div>
+      }
+
+      @case ('edm-stage') {
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-brand-cyan/40 shadow-glow-cyan text-center space-y-6">
+          <div class="flex items-center justify-center gap-3">
+            <div class="flex items-end gap-1 h-6" aria-hidden="true">
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+            </div>
+            <span class="px-4 py-1 rounded-full text-xs font-black tracking-wider uppercase bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/40">
+              {{ bp.badgeText }}
+            </span>
+            <div class="flex items-end gap-1 h-6" aria-hidden="true">
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+              <span class="ts-eq-bar"></span>
+            </div>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-none">
+            {{ bp.heroLine1 }} <br />
+            <span class="bg-gradient-to-r from-brand-cyan via-brand-blue to-brand-emerald bg-clip-text text-transparent">
+              {{ bp.heroHighlight }}
+            </span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">{{ bp.heroSubtitle }}</p>
+
+          <div class="pt-1 max-w-xl mx-auto">
+            <ng-container *ngTemplateOutlet="searchBarTpl" />
+          </div>
+          <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+        </div>
+      }
+
+      @case ('rock-poster') {
+        <div class="glass-panel p-6 sm:p-10 border-l-4 border-brand-cyan space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+            <span class="text-xs font-mono font-black uppercase tracking-widest text-brand-cyan">
+              ⚡ {{ bp.badgeText }}
+            </span>
+            <span class="text-xs font-mono font-bold text-slate-300 uppercase">
+              NO SCALPERS • ATOMIC LOCK • INSTANT QR
+            </span>
+          </div>
+
+          <div class="space-y-4 max-w-4xl">
+            <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-none">
+              {{ bp.heroLine1 }} <br />
+              <span class="text-brand-cyan">{{ bp.heroHighlight }}</span>
+            </h1>
+            <p class="text-sm text-slate-300 max-w-2xl leading-relaxed">{{ bp.heroSubtitle }}</p>
+          </div>
+
+          <div class="max-w-xl">
+            <ng-container *ngTemplateOutlet="searchBarTpl" />
+          </div>
+          <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+        </div>
+      }
+
+      @case ('acoustic-editorial') {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30">
+              🎸 {{ bp.badgeText }}
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+              {{ bp.heroLine1 }} <br />
+              <span class="text-brand-cyan">{{ bp.heroHighlight }}</span>
+            </h1>
+            <p class="text-sm text-slate-300 leading-relaxed max-w-xl">{{ bp.heroSubtitle }}</p>
+            <div class="max-w-xl">
+              <ng-container *ngTemplateOutlet="searchBarTpl" />
+            </div>
+            <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+          </div>
+
+          <div class="lg:col-span-5">
+            @if (featuredEvent(); as feat) {
+              <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-brand-cyan">Đêm Nhạc Đề Xuất</span>
+                  <div class="w-11 h-11 rounded-full ts-vinyl border border-white/20 shrink-0" data-preserve-shape aria-hidden="true"></div>
+                </div>
+                <div class="relative h-44 rounded-2xl overflow-hidden bg-canvas">
+                  <img
+                    [src]="feat.bannerUrl || defaultBannerUrl"
+                    [alt]="feat.title"
+                    class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-canvas-card via-canvas-card/20 to-transparent"></div>
+                </div>
+                <div class="space-y-1.5">
+                  <h2 class="text-base font-bold text-white line-clamp-2">{{ feat.title }}</h2>
+                  <p class="text-xs text-slate-300 truncate">📍 {{ feat.venueName }} • {{ feat.startTime | date:'HH:mm dd/MM/yyyy' }}</p>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+                  <span class="text-xs font-mono font-bold text-brand-cyan">
+                    @if (getMinPrice(feat) > 0) { Từ {{ getMinPrice(feat) | number:'1.0-0' }} ₫ } @else { Đang mở bán }
+                  </span>
+                  <a [routerLink]="['/events', feat.slug]" class="btn-primary-glow px-4 py-2 rounded-xl text-xs font-bold">
+                    {{ feat.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel }} →
+                  </a>
+                </div>
+              </div>
+            } @else {
+              <div class="glass-card rounded-3xl p-6 text-center space-y-4">
+                <div class="w-20 h-20 mx-auto rounded-full ts-vinyl border border-brand-cyan/40" data-preserve-shape aria-hidden="true"></div>
+                <div class="space-y-1">
+                  <p class="text-sm font-bold text-white">Không Gian Phòng Trà Trực Tuyến</p>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    @if (loading()) {
+                      Đang tuyển chọn các đêm nhạc mở bán mới nhất dành cho bạn...
+                    } @else {
+                      Thử xóa từ khóa hoặc chọn danh mục khác để khám phá thêm các đêm nhạc đang mở cổng.
+                    }
+                  </p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @case ('symphony-playbill') {
+        <div class="ts-opera-frame bg-canvas-card rounded-xl p-6 sm:p-10 text-center space-y-6">
+          <div class="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
+            <span class="h-px w-8 bg-brand-cyan/50" aria-hidden="true"></span>
+            <span>{{ bp.badgeText }}</span>
+            <span class="h-px w-8 bg-brand-cyan/50" aria-hidden="true"></span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-normal leading-tight">
+            {{ bp.heroLine1 }} <br />
+            <span class="text-brand-cyan">{{ bp.heroHighlight }}</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">{{ bp.heroSubtitle }}</p>
+
+          <div class="pt-1 max-w-xl mx-auto">
+            <ng-container *ngTemplateOutlet="searchBarTpl" />
+          </div>
+          <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+        </div>
+      }
+
+      @default {
+        <div class="relative z-10 text-center space-y-6 max-w-4xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 shadow-glow-cyan">
+            <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse" aria-hidden="true"></span>
+            <span>{{ bp.badgeText }}</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-none drop-shadow-md">
+            {{ bp.heroLine1 }} <br />
+            <span class="bg-gradient-to-r from-brand-cyan via-brand-blue to-brand-emerald bg-clip-text text-transparent">
+              {{ bp.heroHighlight }}
+            </span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">{{ bp.heroSubtitle }}</p>
+
+          <div class="pt-2 max-w-xl mx-auto">
+            <ng-container *ngTemplateOutlet="searchBarTpl" />
+          </div>
+          <ng-container *ngTemplateOutlet="categoryPillsTpl" />
+        </div>
+      }
+    }
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- DYNAMIC EVENT SHOWCASE SECTION (6 DISTINCT CARD ARCHITECTURES)         -->
+  <!-- ===================================================================== -->
+  <section
+    id="events-section"
+    [attr.data-card-layout]="activeCardLayout()"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="flex items-center justify-between pb-4 border-b border-white/10">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-brand-cyan shadow-glow-cyan" aria-hidden="true"></span>
+          {{ bp.sectionTitle }}
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">{{ bp.sectionSubtitle }}</p>
+      </div>
+      <span class="text-xs font-mono font-bold text-brand-cyan px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/30">
+        {{ filteredEvents().length }} Show Diễn
+      </span>
+    </div>
+
+    @if (loading()) {
+      <app-loading-state message="Đang nạp dữ liệu show diễn..." />
+    } @else if (loadError()) {
+      <app-error-state
+        title="Không thể tải danh sách sự kiện"
+        [message]="loadError()!"
+        (retry)="loadEvents()" />
+    } @else if (filteredEvents().length === 0) {
+      <div class="py-20 text-center glass-card rounded-3xl p-8 max-w-md mx-auto space-y-4">
+        <span class="text-4xl block opacity-60" aria-hidden="true">🎫</span>
+        <h3 class="text-base font-bold text-white">Chưa có sự kiện phù hợp</h3>
+        <p class="text-xs text-slate-400">Vui lòng thử tìm kiếm với từ khóa hoặc danh mục khác.</p>
+        @if (searchKeyword() || selectedCategory() !== 'ALL') {
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="btn-glass px-4 py-2 rounded-xl text-xs font-bold">
+            ✕ Xóa bộ lọc
+          </button>
+        }
+      </div>
+    } @else {
+      @switch (activeCardLayout()) {
+        @case ('ticket-strip') {
+          <div class="space-y-4">
+            @for (event of filteredEvents(); track event.id) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <article class="glass-card ts-ticket-strip overflow-hidden flex flex-col md:flex-row items-stretch">
+                <div class="relative w-full md:w-56 h-44 md:h-auto shrink-0 bg-canvas-card overflow-hidden">
+                  <img [src]="event.bannerUrl || defaultBannerUrl" [alt]="event.title" loading="lazy" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex-1 p-5 flex flex-col justify-between gap-3 border-b md:border-b-0 md:border-r border-white/15">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                      <app-status-badge label="Đang Bán" tone="emerald" [pulse]="true" />
+                      <span class="text-xs font-mono text-slate-400">{{ event.startTime | date:'HH:mm • dd/MM/yyyy' }}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white leading-snug">{{ event.title }}</h3>
+                    <p class="text-xs text-slate-300 truncate">📍 {{ event.venueName }}</p>
+                  </div>
+                </div>
+                <div class="p-5 md:w-60 shrink-0 flex flex-row md:flex-col items-center md:items-end justify-between gap-3 bg-canvas/50">
+                  <div class="text-left md:text-right">
+                    <span class="text-xs font-mono text-slate-400 block">GIÁ TỪ</span>
+                    <span class="text-sm font-mono font-black text-brand-emerald">
+                      @if (minPrice > 0) { {{ minPrice | number:'1.0-0' }} ₫ } @else { Cập nhật }
+                    </span>
+                    <span class="text-xs font-mono font-bold text-brand-cyan block">{{ available | number }} vé trống</span>
+                  </div>
+                  <a [routerLink]="['/events', event.slug]" class="btn-primary-glow px-4 py-2 text-xs font-mono font-black uppercase tracking-wider shrink-0">
+                    {{ ctaLabel }} →
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        @case ('bento-headliner') {
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @for (event of filteredEvents(); track event.id; let isFirst = $first) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <article
+                class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group"
+                [ngClass]="isFirst ? 'md:col-span-2 lg:col-span-2 lg:flex-row border-brand-cyan/50 shadow-glow-cyan' : ''">
+                <div class="relative overflow-hidden bg-canvas-card" [ngClass]="isFirst ? 'h-60 lg:h-auto lg:w-1/2 shrink-0' : 'h-52 w-full'">
+                  <img [src]="event.bannerUrl || defaultBannerUrl" [alt]="event.title" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-canvas-card via-canvas-card/25 to-transparent"></div>
+                  <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                    @if (isFirst) {
+                      <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase bg-brand-cyan text-canvas">HEADLINER</span>
+                    }
+                    <app-status-badge label="Đang Bán" tone="emerald" [pulse]="true" />
+                  </div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div class="space-y-2">
+                    <h3 class="font-bold text-white group-hover:text-brand-cyan transition leading-snug" [ngClass]="isFirst ? 'text-xl' : 'text-base line-clamp-2'">
+                      {{ event.title }}
+                    </h3>
+                    <p class="text-xs text-slate-300 truncate">📍 {{ event.venueName }}</p>
+                    <p class="text-xs text-slate-400">📅 {{ event.startTime | date:'HH:mm • dd/MM/yyyy' }}</p>
+                  </div>
+                  <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div>
+                      <span class="text-xs font-mono font-black text-brand-emerald block">
+                        @if (minPrice > 0) { Từ {{ minPrice | number:'1.0-0' }} ₫ } @else { Cập nhật }
+                      </span>
+                      <span class="text-xs font-mono font-bold text-brand-cyan">{{ available | number }} vé trống</span>
+                    </div>
+                    <a [routerLink]="['/events', event.slug]" class="btn-primary-glow px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider">
+                      {{ ctaLabel }} →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        @case ('rock-poster') {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @for (event of filteredEvents(); track event.id) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <article class="glass-card p-3 flex flex-col justify-between gap-4 border-t-4 border-brand-cyan group">
+                <div class="space-y-3">
+                  <div class="relative h-60 w-full overflow-hidden bg-canvas ts-rock-clip">
+                    <img [src]="event.bannerUrl || defaultBannerUrl" [alt]="event.title" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/20 to-transparent"></div>
+                    <div class="absolute top-3 left-3">
+                      <app-status-badge label="LIVE TOUR" tone="emerald" [pulse]="true" />
+                    </div>
+                    <div class="absolute bottom-3 left-3">
+                      <span class="px-2.5 py-1 text-xs font-mono font-black bg-brand-cyan text-canvas uppercase">
+                        @if (minPrice > 0) { TỪ {{ minPrice | number:'1.0-0' }} ₫ } @else { CẬP NHẬT }
+                      </span>
+                    </div>
+                  </div>
+                  <div class="px-2 space-y-1.5">
+                    <h3 class="text-base font-black text-white uppercase tracking-tight line-clamp-2 group-hover:text-brand-cyan transition">
+                      {{ event.title }}
+                    </h3>
+                    <p class="text-xs text-slate-300 truncate">📍 {{ event.venueName }}</p>
+                    <p class="text-xs font-mono text-slate-400">📅 {{ event.startTime | date:'HH:mm • dd/MM/yyyy' }}</p>
+                  </div>
+                </div>
+                <div class="px-2 pb-1 pt-3 border-t border-white/15 flex items-center justify-between gap-3">
+                  <span class="text-xs font-mono font-bold text-brand-cyan">{{ available | number }} VÉ TRỐNG</span>
+                  <a [routerLink]="['/events', event.slug]" class="btn-primary-glow px-4 py-2 text-xs font-black uppercase tracking-wider">
+                    {{ ctaLabel }} →
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        @case ('editorial-split') {
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            @for (event of filteredEvents(); track event.id) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <article class="glass-card rounded-3xl p-4 flex flex-col sm:flex-row items-stretch gap-4 group">
+                <div class="relative w-full sm:w-44 h-44 sm:h-auto rounded-2xl overflow-hidden shrink-0 bg-canvas">
+                  <img [src]="event.bannerUrl || defaultBannerUrl" [alt]="event.title" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <div class="flex-1 flex flex-col justify-between gap-3 py-1">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <app-status-badge label="Đang Bán" tone="emerald" [pulse]="true" />
+                      <span class="text-xs text-slate-400">{{ event.startTime | date:'dd/MM/yyyy' }}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white group-hover:text-brand-cyan transition line-clamp-2">
+                      {{ event.title }}
+                    </h3>
+                    <p class="text-xs text-slate-300 truncate">📍 {{ event.venueName }}</p>
+                    <p class="text-xs text-slate-400">🕒 {{ event.startTime | date:'HH:mm' }} • Còn {{ available | number }} chỗ</p>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                    <span class="text-xs font-mono font-bold text-brand-cyan">
+                      @if (minPrice > 0) { Từ {{ minPrice | number:'1.0-0' }} ₫ } @else { Cập nhật }
+                    </span>
+                    <a [routerLink]="['/events', event.slug]" class="btn-primary-glow px-4 py-2 rounded-xl text-xs font-bold">
+                      {{ ctaLabel }} →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        @case ('opera-program') {
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            @for (event of filteredEvents(); track event.id) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <article class="ts-opera-frame bg-canvas-card rounded-xl p-5 flex flex-col justify-between gap-5 group">
+                <div class="space-y-4">
+                  <div class="relative h-52 w-full rounded-lg overflow-hidden bg-canvas">
+                    <img [src]="event.bannerUrl || defaultBannerUrl" [alt]="event.title" loading="lazy" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-canvas-card via-canvas-card/25 to-transparent"></div>
+                  </div>
+                  <div class="space-y-2 text-center">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-brand-cyan block">
+                      {{ event.startTime | date:'dd/MM/yyyy • HH:mm' }}
+                    </span>
+                    <h3 class="text-lg font-bold text-white group-hover:text-brand-cyan transition leading-snug">
+                      {{ event.title }}
+                    </h3>
+                    <p class="text-xs text-slate-300">{{ event.venueName }}</p>
+                  </div>
+                </div>
+                <div class="pt-4 border-t border-brand-cyan/30 flex items-center justify-between gap-4">
+                  <div>
+                    <span class="text-xs text-slate-400 block">Hạng ghế từ</span>
+                    <span class="text-sm font-mono font-bold text-brand-cyan">
+                      @if (minPrice > 0) { {{ minPrice | number:'1.0-0' }} ₫ } @else { Cập nhật }
+                    </span>
+                    <span class="text-xs text-slate-400 block">Còn {{ available | number }} ghế</span>
+                  </div>
+                  <a [routerLink]="['/events', event.slug]" class="btn-primary-glow px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">
+                    {{ ctaLabel }} →
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        @default {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            @for (event of filteredEvents(); track event.id) {
+              @let minPrice = getMinPrice(event);
+              @let available = getAvailableTickets(event);
+              @let ctaLabel = event.ticketingMode === TicketingMode.StandingOnly ? bp.ctaStandingLabel : bp.ctaSeatedLabel;
+              <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+                <div class="relative h-56 w-full overflow-hidden bg-canvas-card">
+                  <img
+                    [src]="event.bannerUrl || defaultBannerUrl"
+                    class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    [alt]="event.title"
+                    loading="lazy" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-canvas-card via-canvas-card/30 to-transparent"></div>
+                  <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                    <app-status-badge label="Đang Bán" tone="emerald" [pulse]="true" />
+                  </div>
+                  <div class="absolute bottom-3 right-3.5">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-mono font-black bg-canvas/95 text-brand-emerald border border-brand-emerald/30 shadow-lg">
+                      @if (minPrice > 0) {
+                        Từ {{ minPrice | number:'1.0-0' }} ₫
+                      } @else {
+                        Miễn phí / Cập nhật
+                      }
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                  <div class="space-y-2">
+                    <h3 class="text-base font-bold text-white group-hover:text-brand-cyan transition line-clamp-2 leading-snug">
+                      {{ event.title }}
+                    </h3>
+                    <div class="space-y-1.5 text-xs text-slate-400 font-medium">
+                      <div class="flex items-center gap-2">
+                        <span class="text-brand-cyan">📍</span>
+                        <span class="truncate">{{ event.venueName }}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-brand-blue">📅</span>
+                        <span>{{ event.startTime | date:'HH:mm • dd/MM/yyyy' }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-white/5 flex items-center justify-between gap-4">
+                    <div>
+                      <span class="text-[10px] uppercase font-bold text-slate-400 block">Tình Trạng:</span>
+                      <span class="text-xs font-black text-brand-cyan font-mono">
+                        {{ available | number }} vé trống
+                      </span>
+                    </div>
+                    <a
+                      [routerLink]="['/events', event.slug]"
+                      class="btn-primary-glow px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5">
+                      <span>{{ ctaLabel }}</span>
+                      <span>→</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    }
+  </section>
+
+  <!-- Architecture Feature Highlights -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass-card p-6 rounded-3xl space-y-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand-cyan/15 border border-brand-cyan/30 flex items-center justify-center text-brand-cyan text-lg" aria-hidden="true">
+          ⚡
+        </div>
+        <h4 class="text-sm font-black text-white uppercase tracking-wider">Redis Atomic Lock</h4>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Khóa ghế độc quyền ngay khi click chọn. Cam kết không xảy ra tình trạng bán khống (overselling) dù có hàng chục ngàn người cùng đặt vé.
+        </p>
+      </div>
+
+      <div class="glass-card p-6 rounded-3xl space-y-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue text-lg" aria-hidden="true">
+          🛡️
+        </div>
+        <h4 class="text-sm font-black text-white uppercase tracking-wider">Mã Hóa QR HMAC-SHA256</h4>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Chữ ký số mật mã độc quyền kèm máy quét camera HUD tự động phát hiện vé giả mạo, chụp màn hình và tái sử dụng vé tại cổng.
+        </p>
+      </div>
+
+      <div class="glass-card p-6 rounded-3xl space-y-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand-emerald/15 border border-brand-emerald/30 flex items-center justify-center text-brand-emerald text-lg" aria-hidden="true">
+          ⏱️
+        </div>
+        <h4 class="text-sm font-black text-white uppercase tracking-wider">Auto Seat Expiration Worker</h4>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Hệ thống worker chạy nền tự động giải phóng ghế sau 5 phút nếu khách không thanh toán, trả lại trạng thái vé cho khán giả khác ngay lập tức.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>

@@ -7,14 +7,14 @@ module.exports = {
     extend: {
       colors: {
         canvas: {
-          DEFAULT: '#070a12',
-          card: '#0c1322',
-          surface: '#111b2e',
-          subtle: '#18243b',
+          DEFAULT: 'rgb(var(--ts-canvas) / <alpha-value>)',
+          card: 'rgb(var(--ts-canvas-card) / <alpha-value>)',
+          surface: 'rgb(var(--ts-canvas-surface) / <alpha-value>)',
+          subtle: 'rgb(var(--ts-canvas-subtle) / <alpha-value>)',
         },
         brand: {
-          cyan: '#00f0ff',
-          blue: '#0284c7',
+          cyan: 'rgb(var(--ts-accent) / <alpha-value>)',
+          blue: 'rgb(var(--ts-accent-2) / <alpha-value>)',
           indigo: '#3b82f6',
           emerald: '#10b981',
           coral: '#ff3366',
@@ -22,8 +22,8 @@ module.exports = {
         }
       },
       boxShadow: {
-        'glow-cyan': '0 0 20px rgba(0, 240, 255, 0.35)',
-        'glow-blue': '0 0 20px rgba(2, 132, 199, 0.35)',
+        'glow-cyan': '0 0 20px rgb(var(--ts-accent) / var(--ts-glow-alpha, 0.35))',
+        'glow-blue': '0 0 20px rgb(var(--ts-accent-2) / var(--ts-glow-alpha, 0.35))',
         'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.35)',
         'glow-coral': '0 0 20px rgba(255, 51, 102, 0.35)',
       },

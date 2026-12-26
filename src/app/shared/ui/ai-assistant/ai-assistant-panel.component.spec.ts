@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { AiAssistantPanelComponent } from './ai-assistant-panel.component';
 import { AiApiService } from '../../../core/services/api/ai-api.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { UI_PREFERENCES_STORAGE_KEY, UiPreferencesService } from '../../../core/services/ui-preferences.service';
 import { HttpAppError } from '../../../core/interceptors/error.interceptor';
 import { CurrentUser, TicketingMode, UserRole } from '../../../core/models';
 
@@ -15,6 +16,7 @@ describe('AiAssistantPanelComponent', () => {
   let routerSpy: { navigate: jasmine.Spy; navigateByUrl: jasmine.Spy };
 
   beforeEach(async () => {
+    localStorage.removeItem(UI_PREFERENCES_STORAGE_KEY);
     aiApiSpy = {
       chat: jasmine.createSpy('chat')
     };
@@ -121,5 +123,39 @@ describe('AiAssistantPanelComponent', () => {
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(closedSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should apply uiAction returned by AI and allow undoing the theme change', () => {
+    const uiPrefs = TestBed.inject(UiPreferencesService);
+    aiApiSpy.chat.and.returnValue(of({
+      success: true,
+      message: 'OK',
+      data: {
+        reply: 'Đã chuyển sang phong cách Acoustic ấm áp!',
+        suggestedEvents: [],
+        quickActions: [],
+        followUpPrompts: [],
+        isFallback: false,
+        model: 'gemini-4-hydrogen',
+        uiAction: {
+          style: 'acoustic-lounge',
+          fontScale: 'large'
+        }
+      }
+    }));
+
+    component.sendPrompt('Đổi sang phong cách Acoustic và chữ to');
+    fixture.detectChanges();
+
+    expect(uiPrefs.prefs().style).toBe('acoustic-lounge');
+    expect(uiPrefs.prefs().palette).toBe('sunset-amber');
+    expect(uiPrefs.prefs().fontScale).toBe('large');
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Đã cập nhật giao diện');
+
+    component.undoUiChange();
+    expect(uiPrefs.prefs().style).toBe('modern-stage');
+    expect(uiPrefs.prefs().fontScale).toBe('normal');
   });
 });

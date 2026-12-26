@@ -407,7 +407,7 @@ import { ModalA11yDirective } from '../../../shared/directives/modal-a11y.direct
                     @if (bookingVenueType() !== VenueType.SeatedOnly) {
                       <button type="button" (click)="setBookingTicketingMode(TicketingMode.StandingOnly)"
                         class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
-                        [ngClass]="createEventTicketingMode() === TicketingMode.StandingOnly ? 'bg-brand-blue text-white border-brand-blue' : 'btn-glass'">
+                        [ngClass]="createEventTicketingMode() === TicketingMode.StandingOnly ? 'bg-brand-blue text-canvas font-black border-brand-blue' : 'btn-glass'">
                         🟢 Vé đứng
                       </button>
                     }

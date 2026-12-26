@@ -1,0 +1,17 @@
+/* Mode 4: Rock / Metal — Deep obsidian canvas, punchy border & uppercase headlines */
+html[data-ui-style="rock-metal"] {
+  --ts-canvas: 6 5 8;
+  --ts-canvas-card: 16 13 18;
+  --ts-canvas-surface: 26 20 28;
+  --ts-canvas-subtle: 40 30 42;
+  --ts-ambient-alpha: 0.11;
+  --ts-glow-alpha: 0.4;
+  --ts-border-alpha: 0.22;
+  --ts-border-width: 1.5px;
+  --ts-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --ts-card-hover-shadow: 0 8px 28px rgb(var(--ts-accent) / 0.3);
+
+  h1, h2 {
+    text-transform: uppercase;
+  }
+}

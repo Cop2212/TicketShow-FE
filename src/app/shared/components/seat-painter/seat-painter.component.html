@@ -44,7 +44,7 @@
       </button>
       <button type="button" (click)="currentBrush.set('Standard Zone')"
         class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
-        [ngClass]="currentBrush() === 'Standard Zone' ? 'bg-brand-blue text-white border-brand-blue' : 'btn-glass'">
+        [ngClass]="currentBrush() === 'Standard Zone' ? 'bg-brand-blue text-canvas font-black border-brand-blue' : 'btn-glass'">
         🔵 Cọ Standard ({{ stdSeatsCount() }})
       </button>
       <button type="button" (click)="currentBrush.set('Space')"
@@ -69,7 +69,7 @@
   </div>
 
   <!-- Seat Matrix Canvas -->
-  <div class="overflow-x-auto py-2 select-none touch-pan-y" (pointerup)="stopDragging()" (pointerleave)="stopDragging()">
+  <div data-preserve-shape class="overflow-x-auto py-2 select-none touch-pan-y" (pointerup)="stopDragging()" (pointerleave)="stopDragging()">
     <div class="inline-flex flex-col gap-1.5 min-w-full items-center">
       @for (rowGroup of rowsWithSeats(); track rowGroup.row) {
         <div class="flex items-center gap-1.5">
@@ -85,7 +85,7 @@
                 class="w-7 h-7 rounded-lg text-[9px] font-mono font-bold transition border flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-cyan"
                 [ngClass]="{
                   'bg-brand-cyan/25 border-brand-cyan text-brand-cyan': seat.zone === 'VIP Zone',
-                  'bg-brand-blue/25 border-brand-blue/70 text-sky-300': seat.zone === 'Standard Zone',
+                  'bg-brand-blue/25 border-brand-blue/70 text-slate-100': seat.zone === 'Standard Zone',
                   'bg-transparent border-dashed border-white/15 text-slate-600 opacity-40': seat.zone === 'Space'
                 }">
                 {{ seat.zone === 'Space' ? '·' : seat.number }}

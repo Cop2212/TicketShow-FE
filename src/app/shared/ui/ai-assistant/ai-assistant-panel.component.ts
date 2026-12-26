@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AiApiService } from '../../../core/services/api/ai-api.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { UiPreferencesService } from '../../../core/services/ui-preferences.service';
 import { AiChatHistoryItem, AiUiMessage, UserRole } from '../../../core/models';
 
 @Component({
@@ -32,6 +33,7 @@ export class AiAssistantPanelComponent implements AfterViewInit, OnDestroy {
   private readonly aiApi = inject(AiApiService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  readonly uiPrefs = inject(UiPreferencesService);
 
   readonly currentRoute = input<string>('/');
   readonly isVisible = input<boolean>(true);
@@ -159,6 +161,7 @@ export class AiAssistantPanelComponent implements AfterViewInit, OnDestroy {
     return [
       'Gợi ý show sắp diễn',
       'Show giá dưới 500k',
+      'Đổi giao diện phong cách Rock',
       'Cách đặt vé & giữ chỗ?'
     ];
   });
@@ -236,6 +239,7 @@ export class AiAssistantPanelComponent implements AfterViewInit, OnDestroy {
         this.isSending.set(false);
         if (res.success && res.data) {
           this.usingFallback.set(res.data.isFallback);
+          const appliedUiSummary = this.uiPrefs.applyAction(res.data.uiAction);
           const replyMsg: AiUiMessage = {
             id: `m-${this.nextId++}`,
             role: 'assistant',
@@ -244,7 +248,8 @@ export class AiAssistantPanelComponent implements AfterViewInit, OnDestroy {
             suggestedEvents: res.data.suggestedEvents,
             quickActions: res.data.quickActions,
             followUpPrompts: res.data.followUpPrompts,
-            isFallback: res.data.isFallback
+            isFallback: res.data.isFallback,
+            appliedUiSummary
           };
           this.messages.update(list => [...list, replyMsg]);
         } else {
@@ -284,6 +289,14 @@ export class AiAssistantPanelComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.router.navigateByUrl(route);
+  }
+
+  undoUiChange(): void {
+    this.uiPrefs.undo();
+  }
+
+  resetUiToDefault(): void {
+    this.uiPrefs.reset();
   }
 
   private appendErrorMessage(message: string): void {

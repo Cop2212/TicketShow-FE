@@ -1,12 +1,11 @@
 import { Routes } from '@angular/router';
 import { authGuard, permissionGuard } from './core/guards/auth.guard';
 import { UserRole } from './core/models';
-import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
 
 export const routes: Routes = [
   {
     path: '',
-    component: ClientLayoutComponent,
+    loadComponent: () => import('./layouts/client-layout/client-layout.component').then(m => m.ClientLayoutComponent),
     children: [
       {
         path: '',

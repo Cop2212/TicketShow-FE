@@ -7,3 +7,4 @@ export * from './order.model';
 export * from './checkin.model';
 export * from './rbac.model';
 export * from './ai.model';
+export * from './ui-preferences.model';

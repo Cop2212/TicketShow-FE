@@ -99,7 +99,7 @@ import { AuthService } from '../../../core/services/auth.service';
           </button>
           <button type="button" (click)="selectStatus(EventStatus.Finished)"
             class="px-3 py-1.5 rounded-xl text-xs font-bold transition"
-            [ngClass]="selectedStatus() === EventStatus.Finished ? 'bg-brand-blue text-white font-black' : 'btn-glass'">
+            [ngClass]="selectedStatus() === EventStatus.Finished ? 'bg-brand-blue text-canvas font-black' : 'btn-glass'">
             Đã kết thúc
           </button>
         </div>

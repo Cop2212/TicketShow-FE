@@ -1,0 +1,11 @@
+/* Mode 5: Acoustic / Indie Lounge — Warm espresso canvas & mellow surface tokens */
+html[data-ui-style="acoustic-lounge"] {
+  --ts-canvas: 16 13 10;
+  --ts-canvas-card: 26 21 16;
+  --ts-canvas-surface: 38 31 23;
+  --ts-canvas-subtle: 54 44 33;
+  --ts-ambient-alpha: 0.09;
+  --ts-glow-alpha: 0.22;
+  --ts-border-alpha: 0.15;
+  --ts-card-hover-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}

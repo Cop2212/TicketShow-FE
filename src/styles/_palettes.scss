@@ -1,0 +1,43 @@
+/* 7 Accent Palettes (WCAG >= 6.5:1 vs dark canvas text #070a12) */
+
+html[data-ui-palette="cyber-cyan"] {
+  --ts-accent: 0 240 255;
+  --ts-accent-2: 56 189 248;
+  --ts-ambient-3: 16 185 129;
+}
+
+html[data-ui-palette="royal-violet"] {
+  --ts-accent: 216 180 254;
+  --ts-accent-2: 167 139 250;
+  --ts-ambient-3: 236 72 153;
+}
+
+html[data-ui-palette="crimson-rock"] {
+  --ts-accent: 255 107 139;
+  --ts-accent-2: 251 113 133;
+  --ts-ambient-3: 249 115 22;
+}
+
+html[data-ui-palette="sunset-amber"] {
+  --ts-accent: 252 211 77;
+  --ts-accent-2: 245 158 11;
+  --ts-ambient-3: 234 88 12;
+}
+
+html[data-ui-palette="champagne-gold"] {
+  --ts-accent: 253 224 71;
+  --ts-accent-2: 234 179 8;
+  --ts-ambient-3: 161 98 7;
+}
+
+html[data-ui-palette="emerald-pulse"] {
+  --ts-accent: 52 211 153;
+  --ts-accent-2: 45 212 191;
+  --ts-ambient-3: 34 211 238;
+}
+
+html[data-ui-palette="arctic-ice"] {
+  --ts-accent: 241 245 249;
+  --ts-accent-2: 203 213 225;
+  --ts-ambient-3: 148 163 184;
+}

@@ -1,0 +1,57 @@
+/* ==========================================================================
+   CORNER SHAPE OVERRIDES, HIGH CONTRAST & REDUCED MOTION
+   (Zero specificity clashes: resolved directly via data-ui-shape + data-ui-radius)
+   ========================================================================== */
+
+html[data-ui-shape="sharp"] {
+  --ts-radius-override: 2px;
+}
+
+html[data-ui-shape="balanced"] {
+  --ts-radius-override: 10px;
+}
+
+html[data-ui-shape="pill"] {
+  --ts-radius-override: 22px;
+}
+
+html[data-ui-radius="1"] :is(.glass-panel, .glass-card, .btn-primary-glow, .btn-glass, .btn-danger-glow, .input-glow, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not(.rounded-full):not([data-preserve-shape]):not([data-preserve-shape] *) {
+  border-radius: var(--ts-radius-override) !important;
+}
+
+/* High Contrast */
+html[data-ui-contrast="high"] {
+  --ts-border-alpha: 0.34;
+  --ts-border-width: 1.5px;
+}
+
+html[data-ui-contrast="high"] .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+html[data-ui-contrast="high"] .text-slate-300 {
+  color: #f1f5f9 !important;
+}
+
+/* Reduced Motion */
+html[data-ui-motion="reduced"] {
+  --ts-glow-alpha: 0;
+}
+
+html[data-ui-motion="reduced"] *,
+html[data-ui-motion="reduced"] *::before,
+html[data-ui-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-ui-motion="reduced"] .btn-primary-glow,
+html[data-ui-motion="reduced"] .btn-primary-glow:hover,
+html[data-ui-motion="reduced"] .btn-primary-glow:active,
+html[data-ui-motion="reduced"] .btn-glass:hover,
+html[data-ui-motion="reduced"] .btn-danger-glow:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}

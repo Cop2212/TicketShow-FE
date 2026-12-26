@@ -1,4 +1,5 @@
 import { TicketingMode } from './event.model';
+import { UiPreferenceAction } from './ui-preferences.model';
 
 export type AiChatRole = 'user' | 'assistant';
 
@@ -38,6 +39,7 @@ export interface AiChatResponse {
   followUpPrompts: string[];
   isFallback: boolean;
   model: string;
+  uiAction?: UiPreferenceAction | null;
 }
 
 export interface AiUiMessage {
@@ -50,4 +52,5 @@ export interface AiUiMessage {
   followUpPrompts?: string[];
   isFallback?: boolean;
   isError?: boolean;
+  appliedUiSummary?: string | null;
 }
